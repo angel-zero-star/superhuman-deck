@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Built with Terra Nova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Same page and tile look as the Terra Nova components page */
+  html, body { margin: 0; background: #fff; }
+  body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1474px; margin: 0 auto; padding: 72px 24px 80px; display: grid; grid-template-columns: 908fr 1031fr; gap: 24px; }
+  .tile { position: relative; display: flex; align-items: center; justify-content: center; padding: 64px 32px 32px; background: #f7f7f7; border: 1px solid rgba(0,0,0,.05); border-radius: 28px; }
+  .tile.wide { grid-column: 1 / -1; padding-bottom: 48px; }
+  .tile b { position: absolute; left: 24px; top: 22px; font-size: 14px; font-weight: 600; color: #828080; }
+  .tile img { display: block; width: 100%; height: auto; }
+  .tile.wide .fig { max-width: 1235px; }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; } }
+
+  /* Charts draw themselves: the image underneath has the chart area blanked, and a copy of the
+     original chart area sits on top, revealed with a clip. Bars and the area chart grow up; the benchmarking
+     bars fill from the left and their value labels ride on the bar ends, like the carbon accounting demo. */
+  .fig { position: relative; width: 100%; }
+  .ch { position: absolute; background-repeat: no-repeat; transition: clip-path 1.2s cubic-bezier(.22,1,.36,1); }
+  .ch.up { clip-path: inset(100% 0 0 0); }
+  .ch.right { clip-path: inset(0 100% 0 0); }
+  .ch.in { clip-path: inset(0); }
+  .no-anim .ch { transition: none !important; }
+  .ch-s { position: absolute; pointer-events: none; }
+  .lab { position: absolute; background-repeat: no-repeat; mix-blend-mode: multiply; pointer-events: none; opacity: 0;
+         transform: translateX(var(--from)); transition: transform 1.2s cubic-bezier(.22,1,.36,1), opacity .45s ease .2s; }
+  .lab.in { transform: none; opacity: 1; }
+  .no-anim .lab { transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { .ch { clip-path: none !important; transition: none; } .lab { transform: none !important; opacity: 1 !important; transition: none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="tile"><b>Reduction target</b>
+    <div class="fig" data-src="built-goal.png" data-w="1816" data-h="1410"
+         data-r='[["up",160,826,1640,1063,"reveal"]]'>
+      <img src="built-goal-base.png" alt="A reduction target card: target info and a chart of greenhouse gas emissions from 2020 to 2025"></div></div>
+  <div class="tile"><b>Companies table</b><img src="built-table.png" alt="A companies table with parent entity, contacts and edit actions"></div>
+  <div class="tile wide"><b>Emissions over time and benchmarking</b>
+    <div class="fig" data-src="built-charts.png" data-w="2470" data-h="2162"
+         data-l="built-charts-labels.png"
+         data-r='[["up",30,470,2320,976,"emis"],["right",30,1574,1057,1616,"bench",[873,1540,1058,1569]],["right",30,1650,614,1696,"bench",[435,1622,620,1651]],["right",30,1790,63,1832,"bench"],["right",30,1862,412,1906,"bench",[287,1833,472,1861]],["right",30,1986,2243,2028,"bench",[2066,1955,2251,1984]],["right",30,2070,1577,2116,"bench",[1392,2038,1577,2066]]]'>
+      <img src="built-charts-base.png" alt="An emissions over time area chart by scope, and a benchmarking chart against sector averages"></div></div>
+</main>
+<script>
+(function () {
+  /* Build the chart layers from each figure's rectangles (Figma 2x pixels → % of the image) */
+  var groups = {}, sentinels = {};
+  [].forEach.call(document.querySelectorAll('.fig'), function (fig) {
+    var W = +fig.dataset.w, H = +fig.dataset.h;
+    JSON.parse(fig.dataset.r).forEach(function (r) {
+      var x0 = r[1], y0 = r[2], w = r[3] - r[1], h = r[4] - r[2], el = document.createElement('div');
+      el.className = 'ch ' + r[0];
+      el.style.cssText = 'left:' + x0 / W * 100 + '%;top:' + y0 / H * 100 + '%;width:' + w / W * 100 + '%;height:' + h / H * 100 + '%;' +
+        'background-image:url(' + fig.dataset.src + ');background-size:' + W / w * 100 + '% ' + H / h * 100 + '%;' +
+        'background-position:' + x0 / (W - w) * 100 + '% ' + y0 / (H - h) * 100 + '%';
+      fig.appendChild(el);
+      if (r[6]) {              /* the value label: starts a bar's length to the left and travels with the bar end */
+        var b = r[6], lw = b[2] - b[0], lh = b[3] - b[1], lab = document.createElement('div');
+        lab.className = 'lab';
+        lab.style.cssText = 'left:' + b[0] / W * 100 + '%;top:' + b[1] / H * 100 + '%;width:' + lw / W * 100 + '%;height:' + lh / H * 100 + '%;' +
+          'background-image:url(' + fig.dataset.l + ');background-size:' + W / lw * 100 + '% ' + H / lh * 100 + '%;' +
+          'background-position:' + b[0] / (W - lw) * 100 + '% ' + b[1] / (H - lh) * 100 + '%;--from:' + (-w / lw * 100) + '%';
+        fig.appendChild(lab); el._lab = lab;
+      }
+      if (!groups[r[5]]) {     /* an unclipped twin of the first layer, for the scroll watcher (clipped layers count as invisible) */
+        var s = document.createElement('div'); s.className = 'ch-s'; s.style.cssText = el.style.cssText.replace(/background[^;]*;?/g, '');
+        fig.appendChild(s); sentinels[r[5]] = s;
+      }
+      (groups[r[5]] = groups[r[5]] || []).push(el);
+    });
+  });
+  var all = [].slice.call(document.querySelectorAll('.ch, .lab'));
+  var active = false, seen = {};
+  function play(g) { (groups[g] || []).forEach(function (el, i) { setTimeout(function () { if (active) { el.classList.add('in'); if (el._lab) el._lab.classList.add('in'); } }, i * 110); }); }
+  function reset() {           /* hide again without animating, so the next visit replays */
+    active = false;
+    document.body.classList.add('no-anim'); all.forEach(function (el) { el.classList.remove('in'); });
+    document.scrollingElement.scrollTop = 0; void document.body.offsetHeight; document.body.classList.remove('no-anim');
+  }
+  function reveal() {
+    active = true;
+    setTimeout(function () { play('reveal'); }, 250);
+    ['emis', 'bench'].forEach(function (g) { if (seen[g]) setTimeout(function () { play(g); }, 700); });
+  }
+  /* Scroll triggers: the emissions chart when half of it is in view, benchmarking when its first bar is */
+  [['emis', sentinels.emis, 0.5], ['bench', sentinels.bench, 1]].forEach(function (t) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { seen[t[0]] = e.isIntersecting; if (e.isIntersecting && active) play(t[0]); });
+    }, { threshold: t[2] }).observe(t[1]);
+  });
+  /* In the deck: follow the slide's is-active class. On its own: play on load. */
+  var slide = window.frameElement && window.frameElement.closest && window.frameElement.closest('.slide');
+  if (!slide) { reveal(); return; }
+  function sync() { var on = slide.classList.contains('is-active'); if (on && !active) reveal(); else if (!on && active) reset(); }
+  new MutationObserver(sync).observe(slide, { attributes: true, attributeFilter: ['class'] });
+  sync();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks · V2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* V2 "Tasks": task list + full-page task view, rebuilt from Figma UX-Ideation-tasks nodes 16925:22047, 16654:4600, 16724:11742 */
+:root{--ok:#2fb36b;--brand:#4538D6;--brand-h:#3a2ec2;--p50:#f1f0fd;--ink:#000;--g50:#f8f8f8;--g100:#f0f0f0;--g200:#e4e4e4;--g400:#b5b4b4;--g500:#a4a3a3;--g700:#6b6a6a;--g900:#333;--blue:#1d4ed8;--blue100:#e5eefc;--red:#c25340;--orange:#d9822b;
+  --raised:0 1px 2px rgba(0,0,0,.1);--float:0 4px 6px rgba(0,0,0,.05),0 8px 24px -4px rgba(0,0,0,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,-apple-system,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;font-size:14px;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+svg{display:block;flex:none}
+
+/* top bar */
+.tb{height:48px;border-bottom:1px solid var(--g200);display:flex;align-items:center;padding:0 16px;gap:12px;position:relative;z-index:5;background:#fff}
+.org{width:230px;height:32px;border:1px solid var(--g200);border-radius:4px;display:flex;align-items:center;gap:10px;padding:0 8px;font-size:14px;font-weight:600;box-shadow:var(--raised)}
+.org .dot{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fb2ff,#1d4ed8 55%,#0b2a7a)}
+.org svg:last-child{margin-left:auto;color:#333}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:16px}
+.srch{width:240px;height:32px;border-radius:8px;background:var(--g50);display:flex;align-items:center;gap:8px;padding:0 8px;color:var(--g700);font-size:14px}
+.srch kbd{margin-left:auto;font:inherit;font-size:13px;font-weight:500;color:#444}
+.ib{position:relative;width:24px;height:24px;display:grid;place-items:center;color:#111}
+.ib .bdg{position:absolute;top:-4px;right:-5px;min-width:14px;height:14px;border-radius:7px;background:var(--red);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+.ib .pd{position:absolute;top:0;right:1px;width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 1.5px #fff}
+.pav{width:26px;height:26px;border-radius:50%;background:#e8eefa;color:#2f5aa8;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.pav.s{width:22px;height:22px;font-size:9px}
+.pav.ph{background:#ddd;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}.pav.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pav.nil{background:#fff;color:var(--g400);box-shadow:inset 0 0 0 1.5px var(--g400);border:0;outline:1px dashed transparent}
+.pav.nil{box-shadow:none;border:1.5px dashed var(--g400)}
+
+/* layout */
+.app{display:flex;height:calc(100vh - 48px)}
+.side{width:256px;flex:none;border-right:1px solid var(--g200);display:flex;flex-direction:column;padding:12px 8px 0}
+.yr{height:32px;margin:4px 2px 0;border:1px solid var(--g200);border-radius:4px;display:flex;align-items:center;gap:12px;padding:0 8px;font-size:14px;font-weight:600;box-shadow:var(--raised)}
+.yr svg:last-child{margin-left:auto}
+.sec{display:flex;align-items:center;gap:10px;height:24px;padding:0 10px;margin-top:20px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--g700)}
+.sec svg{color:var(--g500)}
+.ni{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 8px;margin-top:4px;border-radius:6px;font-size:14px;font-weight:500;color:#222;text-align:left}
+.ni svg{color:#444}
+.ni:hover{background:var(--g50)}
+.ni.on{background:var(--g100);font-weight:600}
+.ni .cnt{margin-left:auto;min-width:17px;height:16px;padding:0 4px;border-radius:8px;background:var(--red);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center}
+.ni .car{margin-left:auto;color:#666}
+.side .sp{flex:1}
+.side .foot{height:56px;margin:8px -8px 0;border-top:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.side .foot img{height:17px;opacity:.55}
+.main{flex:1;min-width:0;overflow:auto}
+
+/* task list */
+.lw{max-width:951px;margin:0 auto;padding:30px 0 60px;transform:translateX(-40px)}
+.lw h1{font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:40px}
+.lw .sub{margin-top:10px;font-size:14px;color:#222}
+.tbx{margin-top:40px;border:1px solid var(--g200);border-radius:12px;overflow:hidden;box-shadow:var(--raised)}
+.fbar{height:44px;display:flex;align-items:center;gap:4px;padding:0 10px;background:var(--g50);border-bottom:1px solid var(--g200)}
+.fbar .tab{height:28px;padding:0 12px;border-radius:6px;font-size:12.5px;font-weight:500;color:#222;display:inline-flex;align-items:center;gap:4px}
+.fbar .tab:hover{background:#efefef}
+.fbar .tab.on,.fbar .tab.on:hover{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--g200)}
+.fbar .tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sbox{width:220px;height:32px;border:1px solid var(--g200);border-radius:8px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;color:#555;cursor:text;transition:border-color .15s,box-shadow .15s}
+.sbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:14px;color:#111}
+.sbox input::placeholder{color:#6b6a6a}
+.sbox:focus-within{border-color:#a8a2ee;box-shadow:0 0 0 3px var(--p50)}
+.fbar .tools button{height:28px;min-width:28px;justify-content:center;padding:0 6px;color:#222;border:1px solid var(--g200);border-radius:6px;background:#fff;display:flex;align-items:center;gap:2px;box-shadow:var(--raised)}
+.tr{display:grid;grid-template-columns:36px 1fr 82px 120px 196px 112px;align-items:center}
+.stc{display:flex;align-items:center;gap:8px}
+.mp{width:36px;height:4px;border-radius:2px;background:var(--g200);overflow:hidden;flex:none}.mp i{display:block;height:100%;background:#1D4ED8;border-radius:2px}
+.mpn{font-size:12px;font-weight:500;color:var(--g700);font-variant-numeric:tabular-nums}
+.th{height:32px;background:var(--g50);border-bottom:1px solid var(--g200);font-size:12.5px;font-weight:500;color:#333}
+.th>div:nth-child(3){display:flex;justify-content:center}
+.sh{display:inline-flex;align-items:center;gap:4px;height:24px;margin-left:-6px;padding:0 6px;border-radius:5px;font-size:12.5px;font-weight:500;color:#333}
+.th>div:nth-child(3) .sh{margin-left:0}
+.sh svg{color:var(--g400);transition:color .15s}
+.sh:hover{background:#ededed}.sh:hover svg{color:#333}
+.sh.on{color:#000;font-weight:600}.sh.on svg{color:var(--brand)}
+.trow{height:52px;border-bottom:1px solid var(--g200);cursor:pointer;transition:background .12s}
+.trow:hover{background:#fbfbfb}
+.trow .ti{display:grid;place-items:center;color:#555}
+.trow .nm{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:16px}
+.trow .as{display:flex;justify-content:center}
+.trow .dl{font-size:13.5px}
+.dl.red{color:#d9822b}.dl.orange{color:inherit}.dl.none{color:#555}
+.pill{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.todo{background:var(--g100);color:var(--g700)}
+.pill.late{background:#ffd6a4;color:#5e4200}
+.pill.prog{background:var(--blue100);color:var(--blue)}
+.pill.open{background:#fff;color:var(--g700);box-shadow:inset 0 0 0 1px var(--g200)}
+.pill.done{background:#e1f5ea;color:#1c7a4c}
+.act{height:32px;padding:0 15px;border:1px solid var(--g200);border-radius:8px;font-size:12.5px;font-weight:600;background:#fff;box-shadow:var(--raised)}
+.act:hover{background:var(--g50)}
+.pg{height:40px;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 16px;background:var(--g50);color:#333}
+.empty{padding:40px;text-align:center;color:var(--g700);font-size:13.5px;border-bottom:1px solid var(--g200)}
+.help{position:fixed;right:34px;bottom:22px;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:var(--float),0 0 0 1px rgba(0,0,0,.04);display:grid;place-items:center;color:var(--brand);z-index:8}
+
+/* task view */
+.dv{position:fixed;left:0;right:0;top:48px;bottom:0;background:#fff;z-index:4;display:flex;flex-direction:column}
+.dv.fresh{animation:pageIn .18s ease-out}
+.dv.out{animation:pageOut .16s ease-in forwards;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes pageIn{from{opacity:0}}@keyframes pageOut{to{opacity:0}}
+.dv.fresh .lc>*,.dv.fresh .qs>*{animation:rise .5s cubic-bezier(.22,1,.36,1) backwards}
+.dv.fresh .lc>:nth-child(2),.dv.fresh .qs>:nth-child(2){animation-delay:.06s}.dv.fresh .lc>:nth-child(3),.dv.fresh .qs>:nth-child(3){animation-delay:.12s}.dv.fresh .qs>:nth-child(n+4){animation-delay:.18s}
+.dv.fresh .dvh h2,.dv.fresh .bk,.dv.fresh .bcs{animation:pageIn .3s ease-out both}
+.dvh{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px;position:relative;border-bottom:3px solid #e9e9e9}
+.dvh .bk{display:flex;align-items:center;gap:8px;color:var(--g700);font-size:14px;font-weight:500}
+.dvh .bk:hover{color:#000}
+.dvh .bcs{color:var(--g400);font-size:16px;margin:0 -2px}
+.dvh h2{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.dvh .x{margin-left:auto;width:32px;height:32px;display:grid;place-items:center;border-radius:6px}.dvh .x:hover{background:var(--g50)}
+.dvh .bar{position:absolute;left:0;bottom:-3px;height:3px;background:var(--brand);transition:width .6s cubic-bezier(.22,1,.36,1)}
+.dvb{flex:1;overflow:auto}
+.dvi{display:grid;grid-template-columns:292px 720px;gap:36px;justify-content:center;padding:56px 0 120px}
+.lc{display:flex;flex-direction:column;gap:16px;position:sticky;top:56px;align-self:start}
+.box{border:1px solid var(--g200);border-radius:12px;background:#fff;box-shadow:var(--raised)}
+.tc{display:flex;gap:16px;padding:16px 18px 16px 16px}
+.tc small{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500}
+.tc small span{height:16px;padding:0 4px;border-radius:3px;background:var(--blue100);color:var(--blue);font-size:10px;font-weight:700;letter-spacing:.04em;display:inline-flex;align-items:center}
+.tc b{display:block;margin-top:6px;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.box h4{font-size:16px;font-weight:600;padding:18px 16px 12px}
+.kv{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 24px;font-size:14px;color:#444}
+.kv span:last-child{color:#555;font-size:13px}
+.kv:last-child{margin-bottom:12px}
+.mh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mt{font-size:13px;font-weight:500;color:var(--g500);font-variant-numeric:tabular-nums;white-space:nowrap}.mt b{color:#111;font-weight:600}
+.det h4{padding:14px 16px 6px}
+.det .kv{height:32px;padding:0 16px 0 18px;font-size:13px;position:relative}
+.det .kv:last-child{margin-bottom:10px}
+.det .kv span:last-child{font-size:12.5px}
+.det .prio{height:20px;font-size:11.5px}
+.kv .pill.todo{color:var(--g700)}.kv .pill.late{color:#5e4200}.kv .pill.prog{color:var(--blue)}.kv .pill.open{color:var(--g700)}.kv .pill.done{color:#1c7a4c}
+.det .kv .pill{font-size:12px}
+.who{display:inline-flex;align-items:center;gap:6px;height:24px;margin-right:-6px;padding:0 6px 0 3px;border-radius:12px;font-size:12.5px;font-weight:500;color:#222}
+.who:hover{background:var(--g50)}.who svg:last-child{color:var(--g500)}
+.det .who .pav.s{width:20px;height:20px;font-size:8px}
+.tpop{right:8px;top:30px}
+.tpop hr{border:0;border-top:1px solid var(--g200);margin:6px -6px}
+.stk{display:inline-flex;isolation:isolate}.stk .pav{position:relative}.stk .pav:nth-child(1){z-index:5}.stk .pav:nth-child(2){z-index:4}.stk .pav:nth-child(3){z-index:3}.stk .pav:nth-child(4){z-index:2}.stk .pav+.pav{margin-left:-6px}.stk .pav{box-shadow:0 0 0 2px #fff}
+.who em{font-style:normal;color:var(--g500);font-weight:500}
+.qd.flash,.qc.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,30%{box-shadow:0 0 0 3px #a8a2ee,var(--raised)}100%{box-shadow:0 0 0 0 transparent,var(--raised)}}
+.det{position:relative;z-index:3}
+.prio{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:5px;background:var(--g50);font-size:12.5px;font-weight:500;color:#222!important}
+.prio svg{color:var(--blue)}
+.tp{display:flex;align-items:center;gap:10px;width:calc(100% - 16px);margin:0 8px 4px;height:32px;padding:0 8px;border-radius:6px;font-size:12.5px;font-weight:500;color:#444;text-align:left}
+.tp:hover{background:var(--g50)}
+.tp.on{background:var(--p50);color:#000;font-weight:600}
+.tp:last-child{margin-bottom:12px}
+.tp svg{color:#555}
+.tp .pb{margin-left:auto;width:30px;height:3px;border-radius:2px;background:var(--g200);overflow:hidden}
+.tp .pb i{display:block;height:100%;background:var(--brand);border-radius:2px;transition:width .5s}
+.tp em{font-style:normal;min-width:34px;white-space:nowrap;text-align:right;font-size:10.5px;color:var(--g500);font-variant-numeric:tabular-nums}
+.tp em b{color:#222;font-weight:700}
+.tp .pb i,.dvh .bar{transition:width .5s cubic-bezier(.22,1,.36,1),background-color .4s ease .35s}
+.tp.full .pb i,.dvh .bar.full{background:var(--ok)}
+.tp.full em,.tp.full em b{color:var(--ok)}
+.tp em{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px}
+.tp .tk{width:12px;height:12px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;flex:none;animation:pop .3s cubic-bezier(.34,1.56,.64,1) .45s both}
+
+/* question cards */
+.qs{display:flex;flex-direction:column;gap:20px}
+.qc{border:1px solid var(--g200);border-radius:16px;background:var(--g50);padding:24px 24px 20px;box-shadow:var(--raised)}
+.qc h3{font-size:18px;font-weight:600;line-height:24px;letter-spacing:-.01em}
+.qc h3 .inf{display:inline-block;width:16px;height:16px;vertical-align:-2px;margin-left:6px;color:var(--g500);cursor:help;transition:color .15s}.qc h3 .inf:hover,.qc h3 .inf.on{color:var(--brand)}
+.qc h3 .inf{padding:0;border:0;background:none;cursor:pointer}
+.qinfo{margin:8px 0 0;max-width:680px;font-size:13px;line-height:1.55;color:var(--g700);animation:pageIn .3s ease-out both}
+.qt{display:flex;align-items:center;gap:8px;position:relative}
+.qpop{left:0;bottom:40px}
+.qc:has(.qpop:not([hidden])),.det:has(.tpop:not([hidden])){position:relative;z-index:6}
+.qt .pop button{display:flex;justify-content:flex-start;width:100%;height:34px;min-width:0;padding:0 8px;border:0;border-radius:6px;background:none;box-shadow:none;font-size:13px;font-weight:500;gap:10px}
+.qt .pop button:hover{background:var(--g50)}
+.qt button{height:32px;min-width:32px;border:1px solid var(--g200);border-radius:8px;background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;font-size:12.5px;font-weight:600;box-shadow:var(--raised)}
+.qt button:hover{background:var(--g50)}
+.qt button{position:relative}
+.qt .cnt{margin-left:-2px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:inherit}
+.qt.dq{margin-top:16px}
+.qd .qsec{margin-top:18px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.qt button.on{border-color:#a8a2ee;background:var(--p50);color:var(--brand)}
+.qt .pav{width:20px;height:20px;font-size:8px}
+.ta{margin-top:16px;border:1px solid var(--g200);border-radius:12px;background:#fff;padding:12px 14px 10px;position:relative}
+.ta textarea{width:100%;min-height:150px;border:0;outline:0;resize:vertical;font-size:14px;line-height:24px;color:#111;background:transparent}
+.ta textarea::placeholder{color:var(--g500)}
+.ta:focus-within{border-color:#a8a2ee;box-shadow:0 0 0 3px var(--p50)}
+.ai{position:absolute;top:12px;left:110px;height:22px;padding:0 6px;border:1px solid var(--g200);border-radius:5px;background:#fff;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:#333}
+.ai:hover{border-color:#a8a2ee;color:var(--brand)}
+.ta.filled .ai{display:none}
+.clr{position:absolute;top:12px;right:14px;width:30px;height:30px;border:1px solid var(--g200);border-radius:6px;display:grid;place-items:center;color:#333;background:#fff}
+.yn{display:flex;gap:24px;margin-top:20px;font-size:13px;font-weight:500}
+.yn label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.yn input{appearance:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--g400);background:#fff;cursor:pointer;margin:0}
+.yn input:checked{border:5px solid var(--brand)}
+.nm1{margin-top:20px;display:flex;align-items:center;width:280px;height:40px;border:1px solid var(--g200);border-radius:8px;background:#fff;padding:0 12px}
+.nm1 input{flex:1;border:0;outline:0;font-size:14px;font-weight:500;background:transparent;min-width:0}
+.nm1 span,.qtb .u{font-size:12.5px;color:var(--g700)}
+.nm1:focus-within,.qtb:focus-within{border-color:#a8a2ee}
+.qtb{margin-top:20px;border:1px solid var(--g200);border-radius:10px;background:#fff;overflow:hidden}
+.qtb .r{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--g200)}
+.qtb .r:first-child{border-top:0}
+.qtb .r>div{display:flex;align-items:center;padding:0 14px;height:44px}
+.qtb .r>div+div{border-left:1px solid var(--g200)}
+.qtb .h>div{height:34px;font-size:12px;font-weight:500;color:var(--g700);background:var(--g50)}
+.qtb select{appearance:none;border:0;outline:0;width:100%;font-size:13.5px;font-weight:500;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2.2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right center/13px no-repeat;padding-right:18px;cursor:pointer}
+.qtb input{flex:1;border:0;outline:0;font-size:13.5px;font-weight:500;min-width:0;background:transparent}
+.qtb input::placeholder,.nm1 input::placeholder{color:var(--g400);font-weight:400}
+.addr{margin-top:10px;font-size:12.5px;font-weight:600;color:var(--brand)}
+.qsec{margin-top:22px;padding-top:20px;border-top:1px solid var(--g200)}
+.qsec>small{display:block;font-size:12.5px;font-weight:500;color:#444}
+.fls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.fch{height:40px;padding:0 10px 0 14px;border-radius:6px;background:#eeeeee;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.fch button{color:var(--g500);display:grid;place-items:center}.fch button:hover{color:#000}
+.fch.up{color:var(--g700)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid #c9c5f5;border-top-color:var(--brand);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.addf{height:40px;padding:0 14px;border:1.5px dashed var(--g400);border-radius:6px;font-size:13px;font-weight:500;color:var(--g700);display:inline-flex;align-items:center;gap:6px}
+.addf:hover{border-color:var(--brand);color:var(--brand)}
+.cin{display:flex;gap:28px;margin-top:16px;align-items:center;position:relative}
+.mnp{position:absolute;top:calc(100% + 6px);z-index:12;width:240px;padding:6px;border:1px solid var(--g200);border-radius:10px;background:#fff;box-shadow:0 12px 32px -8px rgba(0,0,0,.18);animation:rise .18s ease-out both}
+.mnp button{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:500;text-align:left}
+.mnp button.on,.mnp button:hover{background:var(--p50);color:var(--brand)}
+.mnp .pav.s{width:22px;height:22px;font-size:8px}
+.mne{padding:8px;font-size:12.5px;color:var(--g500)}
+.cin input{flex:1;height:40px;border:1px solid var(--g200);border-radius:4px;background:#fff;padding:0 14px;font-size:13px;outline:0;max-width:570px}
+.cin input:focus{border-color:#a8a2ee}
+.cm{display:flex;gap:28px;margin-top:16px}
+.cm .pav{margin-top:4px}
+.cm.new{animation:rise .45s cubic-bezier(.22,1,.36,1) both}
+.cmb{flex:1;max-width:575px;border:1px solid var(--g200);border-radius:6px;background:#fff;padding:14px 16px 16px;position:relative}
+.cmb::before{content:"";position:absolute;left:-7px;top:14px;width:12px;height:12px;background:#fff;border-left:1px solid var(--g200);border-bottom:1px solid var(--g200);transform:rotate(45deg)}
+.cmb .h{font-size:13px;color:#555}.cmb .h b{font-weight:600;color:#222;margin-right:6px}
+.cmb p{margin-top:12px;font-size:13px;line-height:20px;color:#333}
+.cmb .mn{color:var(--brand)}
+.qf{display:flex;align-items:center;margin-top:24px;padding-top:16px}
+.qf.sep{border-top:1px solid var(--g200)}
+.qf .sv{margin-left:auto}
+.btn{height:32px;padding:0 16px;border-radius:8px;background:var(--brand);color:#fff;font-size:12.5px;font-weight:600;box-shadow:var(--raised)}
+.btn:hover{background:var(--brand-h)}
+.btn2{height:32px;padding:0 15px;border:1px solid var(--g200);border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;box-shadow:var(--raised)}
+.btn2:hover{background:var(--g50)}
+.qd{border:1px solid var(--g200);border-radius:16px;background:#fff;padding:22px 30px 26px;box-shadow:var(--raised);position:relative}
+.morph>*{animation:pageIn .4s ease-out .12s both}
+.done-all.party{animation:rise .55s cubic-bezier(.22,1,.36,1) .1s both}
+.qd .hd{display:flex;align-items:flex-start;gap:12px;line-height:1.5;font-size:12.5px;font-weight:500;color:#333}
+.qd .hd span{flex:1;min-width:0;padding-top:4px}
+.qd .kb{margin-left:auto;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;flex:none}.qd .kb:hover{background:var(--g50)}
+.qd .ans{display:flex;gap:14px;margin-top:22px;font-size:14px;font-weight:600;line-height:24px;color:#111}
+.qd .ans>div{flex:1}
+.qd .ans .ok{width:18px;height:18px;border-radius:50%;background:#2fb36b;display:grid;place-items:center;margin:3px 5px 0 0;flex:none}
+.qd .meta{display:flex;gap:16px;margin-top:14px;font-size:12px;color:var(--g700)}
+.qd.om .ans{color:var(--g700);font-weight:500;align-items:center}
+.qd.om .ans .undo{height:28px;padding:0 10px;border:1px solid var(--g200);border-radius:6px;font-size:12px;font-weight:600;color:#222;background:#fff}
+.menu{position:absolute;right:24px;top:52px;z-index:3;background:#fff;border-radius:8px;padding:4px;min-width:140px;box-shadow:var(--float),0 0 0 1px rgba(0,0,0,.05)}
+.menu button{display:block;width:100%;text-align:left;height:30px;padding:0 10px;border-radius:5px;font-size:13px}.menu button:hover{background:var(--g50)}
+.menu .dng{color:var(--red)}
+.menu[hidden],.pop[hidden]{display:none}
+.menu:not([hidden]),.pop:not([hidden]){animation:mIn .14s ease-out}
+@keyframes mIn{from{opacity:0;transform:translateY(-4px)}}
+.qlog{margin-top:20px;padding-top:16px;border-top:1px solid var(--g200)}
+.qlog-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.qlog-h small{font-size:12.5px;font-weight:500;color:#444}
+.qlog-h button{font-size:12px;font-weight:600;color:var(--brand)}
+.qlog .lr{display:grid;grid-template-columns:150px 140px 1fr;align-items:center;height:34px;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#444}
+.qlog .lr span:nth-child(3){border-left:1px solid var(--g200);padding-left:16px;height:14px;display:flex;align-items:center;color:var(--g700)}
+.pop{position:absolute;z-index:6;background:#fff;border-radius:10px;padding:6px;width:240px;box-shadow:var(--float),0 0 0 1px rgba(0,0,0,.05)}
+.pop .pt{font-size:11px;font-weight:600;color:var(--g700);padding:6px 8px 4px;letter-spacing:.04em;text-transform:uppercase}
+.pop button{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 8px;border-radius:6px;font-size:13px;text-align:left}
+.pop button:hover{background:var(--g50)}.pop button small{margin-left:auto;color:var(--g500);font-size:11.5px}
+.done-all{position:relative;overflow:hidden;border:1px solid var(--g200);border-radius:16px;background:#fff;box-shadow:var(--raised);padding:40px 40px 34px;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--g700);font-size:14px}
+.done-all b{display:block;color:#111;font-size:18px;font-weight:600;letter-spacing:-.01em;margin:14px 0 6px}
+.da-ok{width:40px;height:40px;border-radius:50%;background:#2fb36b;display:grid;place-items:center}
+.done-all.party .da-ok{animation:pop .55s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.next{margin-top:22px;height:36px;padding:0 14px 0 16px;border-radius:8px;background:var(--p50);color:var(--brand);font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:background .15s,gap .15s}
+.next:hover{background:#e4e2fb;gap:10px}
+.conf{position:absolute;inset:0;pointer-events:none}
+.conf i{position:absolute;top:-14px;width:7px;height:var(--h);border-radius:2px;opacity:0;animation:conf 1.9s cubic-bezier(.2,.6,.35,1) var(--d) forwards}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(var(--x),300px) rotate(var(--r))}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1b1b;color:#fff;font-size:13px;padding:10px 16px;border-radius:8px;z-index:40;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,-4px)}
+
+/* Reporting progress under the task list (from the V2 home) */
+.rp{margin-top:44px;padding-top:36px;border-top:1px solid var(--g200)}
+.rp h2{font-size:20px;font-weight:600;margin:0 0 20px}
+.rpg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rpc{position:relative;min-height:150px;border:1px solid var(--g200);border-radius:12px;background:#fff;box-shadow:var(--raised);padding:18px 16px 16px;display:flex;flex-direction:column;text-align:left}
+.rpc b{font-size:16px;font-weight:600}
+.rpb{display:block;margin-top:20px;height:4px;border-radius:2px;background:var(--g200);overflow:hidden}.rpb i{display:block;height:100%;background:var(--brand);border-radius:2px}
+.rpn{position:relative;display:flex;justify-content:space-between;margin-top:10px;font-size:11px;font-weight:600;color:var(--g700)}
+.rpn em{position:absolute;top:0;font-style:normal;color:#000;transform:translateX(-30%)}
+.rpc .act{margin-top:auto;align-self:flex-end}
+.rpc.add{border-style:dashed;box-shadow:none;background:var(--g50);align-items:center;justify-content:center;gap:6px;flex-direction:row;font-size:15px;font-weight:500;color:var(--g900);cursor:pointer}
+.rpc.add:hover{background:var(--g100)}
+</style>
+<style>
+/* Data library (V2 menu item): the build behind the portfolio's data library demo
+   (mortgage-radar-video/src/AtlasLibrary.tsx), made clickable. */
+.ni .cnt.w{background:#fdebd8;color:#b5531f}
+.lb{max-width:1110px;margin:0 auto;padding:30px 32px 80px}
+.lb h1{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:36px}
+.lb .lsub{font-size:13px;color:#444;margin-top:8px}
+.ltabs{display:flex;gap:26px;margin-top:20px;border-bottom:1px solid #e8e8e8}
+.ltabs button{display:flex;align-items:center;gap:7px;height:32px;font-size:13px;font-weight:500;color:#6b6b6b;box-shadow:inset 0 -2px 0 transparent}
+.ltabs button.on{color:#111;font-weight:600;box-shadow:inset 0 -2px 0 #111}
+.lct{font-size:10.5px;font-weight:600;border-radius:9px;padding:1px 6px;background:#ececec;color:#555}.lct.w{background:#fdebd8;color:#b5531f}
+.lcard{background:#fff;border:1px solid #e6e6e6;border-radius:12px;overflow:hidden;margin-top:18px}
+.lbar{display:flex;align-items:center;gap:6px;height:46px;padding:0 8px;border-bottom:1px solid #ececec}
+.pill{height:28px;padding:0 10px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:#333;border:1px solid transparent;white-space:nowrap}
+.pill:hover{background:#f6f6f6}
+.pill.all{background:#f0f0f0}
+.pill.on{color:#3a2fb8;background:#eeedfc;border-color:#4538d6}
+.pill b{font-weight:600;font-size:11.5px;color:#8a8a8a}.pill.on b{color:#6f64e0}
+.lsep{width:1px;height:18px;background:#e6e6e6;margin:0 4px}
+.lbar .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.sq{width:30px;height:28px;border:1px solid #e2e2e2;border-radius:7px;display:grid;place-items:center;background:#fff;color:#333}
+.lsearch{height:28px;width:230px;border:1px solid #6f64e0;box-shadow:0 0 0 3px rgba(69,56,214,.15);border-radius:7px;display:flex;align-items:center;gap:6px;padding:0 7px;background:#fff}
+.lsearch input{border:0;outline:0;flex:1;min-width:0;font-size:12.5px;font-weight:500;background:none}
+.lgrid{display:grid;align-items:center}
+.lgrid>*{padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;min-width:0}
+.lgrid>*:first-child{padding-left:14px}
+.lhead{height:34px;background:#fafafa;border-bottom:1px solid #ececec;font-size:12px;font-weight:500;color:#555}
+.lrow{height:48px;border-bottom:1px solid #f0f0f0;font-size:12.5px;font-weight:500;color:#191919;cursor:pointer;transition:background .15s}
+.lrow:last-child{border-bottom:0}
+.lrow:hover{background:#fafafe}.lrow.sel{background:#f6f5fe}
+.lrow.ok{background:#f6fcf8}.lrow.ed{background:#f6f5fe}
+.lrow.leave{animation:lleave .45s ease forwards}
+@keyframes lleave{to{opacity:0;height:0;border-width:0}}
+.dgrid{grid-template-columns:34px 140px minmax(0,1fr) 124px 160px 120px 84px 104px 50px}
+.qgrid{grid-template-columns:34px 122px minmax(0,1fr) 96px 72px 140px 112px 250px}
+.qgrid>*:last-child{justify-content:flex-end}
+.lic{color:#555}.lic.red{color:#c0432c}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.tag.y{background:#fff1d6;color:#a8641f}.tag.r{background:#fde8e4;color:#c0432c}.tag.g{background:#e3f6ea;color:#23834a}.tag.b{background:#eeedfc;color:#3a2fb8}.tag.n{background:#f0f0f0;color:#555}
+.src{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px 0 4px;border-radius:6px;background:#f2f2f2;font-size:11.5px;color:#444;white-space:nowrap}
+.src img{width:14px;height:14px;border-radius:7px}.src i{font-style:normal;color:#8a8a8a;font-size:11px}
+.chip{height:22px;padding:0 8px;border-radius:6px;background:#f2f2f2;color:#555;font-size:11.5px;display:inline-flex;align-items:center}
+.go{width:28px;height:28px;border:1px solid #e2e2e2;border-radius:8px;display:inline-grid;place-items:center;background:#fff;flex:none}
+.lbtn{height:30px;padding:0 11px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap;border:1px solid #e2e2e2;background:#fff;color:#191919}
+.lbtn:hover{background:#f7f7f7}
+.lbtn.sm{height:26px}
+.lbtn.pr{background:#4538d6;border-color:#4538d6;color:#fff}.lbtn.pr:hover{background:#3a2ec2}
+.lbtn.okb{color:#23834a;border-color:#cfe9d8;background:#f3fbf6}
+.lres{font-weight:600}
+.lres.fix{color:#23834a}
+.miss{display:inline-flex;align-items:center}.miss span{width:50px;height:4px;border-radius:2px;background:#ececec;margin-right:8px;overflow:hidden}.miss u{display:block;height:100%;background:#d2553e}
+.ledit{height:28px;width:112px;border:1px solid #6f64e0;box-shadow:0 0 0 3px rgba(69,56,214,.18);border-radius:7px;display:inline-flex;align-items:center;padding:0 4px 0 8px;font-weight:600;background:#fff}
+.ledit input{border:0;outline:0;width:100%;font:inherit;font-weight:600;background:none}
+.ledit kbd{font:inherit;font-size:10px;color:#8a8a8a;border:1px solid #e2e2e2;border-radius:4px;padding:0 4px}
+.lok{font-size:12px;color:#23834a;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.lsum{display:flex;align-items:center;gap:22px;height:76px;padding:0 18px;background:#fff;border:1px solid #e6e6e6;border-radius:12px;margin-top:18px}
+.lsum .sh{width:38px;height:38px;border-radius:10px;background:#eeedfc;color:#4538d6;display:grid;place-items:center;flex:none}
+.lsum .k{font-size:10.5px;font-weight:600;letter-spacing:.04em;color:#7a7a7a;display:flex;gap:8px;align-items:center}
+.lsum .k span{letter-spacing:0;color:#a8641f;background:#fff1d6;border-radius:5px;padding:1px 6px}
+.lsum .big{font-size:17px;font-weight:600;margin-top:3px;letter-spacing:-.01em;white-space:nowrap}.lsum .big small{font-size:13px;font-weight:500;color:#6b6b6b;margin-left:4px}
+.lsum .bars{flex:1;min-width:0}
+.lsum .bar{display:flex;gap:3px;height:6px}.lsum .bar i{border-radius:3px}
+.dsum .k span{color:#5b5b66;background:#f1f1f3}
+.lsum .leg{display:flex;gap:16px;margin-top:8px;font-size:11.5px;color:#6b6b6b}.lsum .leg span{display:inline-flex;align-items:center;gap:5px}.lsum .leg u{width:7px;height:7px;border-radius:4px}.lsum .leg b{color:#191919;font-weight:600}
+.lempty{padding:28px 16px;color:#8a8a8a;font-size:13px}
+.lfoot{padding:12px 16px;font-size:12px;color:#8a8a8a;border-top:1px solid #f0f0f0}
+/* drawer */
+.lscrim{position:fixed;inset:0;background:rgba(16,18,40,.1);z-index:50;animation:lfade .2s ease}
+.ldr{position:fixed;top:10px;right:10px;bottom:10px;width:452px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px rgba(16,18,40,.07),0 2px 6px rgba(16,18,40,.05),0 30px 70px -20px rgba(20,30,90,.35);padding:16px 24px 24px;overflow:auto;z-index:51;animation:lin .32s cubic-bezier(.16,1,.3,1)}
+@keyframes lin{from{transform:translateX(480px)}}@keyframes lfade{from{opacity:0}}
+.ldr .crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:#8a8a8a;font-weight:500}
+.ldr .crumb .acts{margin-left:auto;display:flex;gap:2px}
+.ldr .gh{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#6b6b6b}.ldr .gh:hover{background:#f3f3f3}.ldr .gh.x{background:#f3f3f3;color:#333}
+.ldr h2{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:10px}
+.ldr .who{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:#6b6b6b;font-weight:500}
+.ldr .who img{width:16px;height:16px;border-radius:8px}.ldr .who b{color:#191919;font-weight:600}.ldr .who i{width:3px;height:3px;border-radius:2px;background:#c4c4c4}
+.ldr .dt{display:flex;gap:20px;margin-top:16px;border-bottom:1px solid #ececec;font-size:12.5px;font-weight:500;color:#8a8a8a}
+.ldr .dt span{padding-bottom:9px}.ldr .dt span.on{color:#111;font-weight:600;box-shadow:inset 0 -2px 0 #111}
+.ldr .lbl{font-size:10.5px;font-weight:600;letter-spacing:.06em;color:#9a9a9a;text-transform:uppercase}
+.ldr .val{display:flex;align-items:flex-end;justify-content:space-between;margin-top:18px}
+.ldr .num{display:flex;align-items:baseline;gap:6px;margin-top:4px}.ldr .num b{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1}.ldr .num span{font-size:13px;color:#6b6b6b;font-weight:500}
+.ldr .up{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:12px;background:#fff3e0;color:#a8641f;font-size:12px;font-weight:600}
+.ldr .chart{margin-top:14px;border-radius:12px;background:#fbfbfc;box-shadow:inset 0 0 0 1px #f0f0f2}
+.ldr .flag{margin-top:16px;border-radius:12px;border:1px solid #efe6d6;background:linear-gradient(180deg,#fffaf2,#fff);padding:14px}
+.ldr .flag .fi{width:28px;height:28px;border-radius:8px;flex:none;background:#fff1d6;color:#c27419;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #f6dfb5}
+.ldr .lact{position:relative;margin-top:10px}
+.ldr .lact .ln{position:absolute;left:9.5px;top:12px;bottom:12px;width:1px;background:#ececec}
+.ldr .lact div{position:relative;display:flex;align-items:center;gap:12px;height:40px;font-size:12.5px;color:#444}
+.ldr .lact .dot{width:20px;display:flex;justify-content:center;flex:none}.ldr .lact img{width:20px;height:20px;border-radius:10px;box-shadow:0 0 0 2px #fff}
+.ldr .lact .d{margin-left:auto;color:#9a9a9a;font-size:12px}
+</style>
+</head>
+<body>
+<header class="tb">
+  <button class="org"><span class="dot"></span>Acme GmbH<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h16l-8 9z"/></svg></button>
+  <div class="tb-r">
+    <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search or jump to<kbd>⌘K</kbd></div>
+    <button class="ib" aria-label="Messages"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg><span class="bdg">3</span></button>
+    <button class="ib" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg><span class="pd"></span></button>
+    <span class="pav" title="Angelo Wellens">AW</span>
+  </div>
+</header>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div id="dv"></div>
+<button class="help" aria-label="Help chat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+<div class="toast" id="toast"></div>
+
+<script>
+const I = {
+  home:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" fill="currentColor" stroke="none"/>', csrd:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>', task:'<rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor" stroke="none"/><path d="m8 12 3 3 5-6" stroke="#fff" stroke-width="2.2"/>',
+  tree:'<rect x="3" y="3" width="6" height="5" rx="1"/><rect x="15" y="10" width="6" height="5" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M6 8v11h9M6 12.5h9"/>', lib:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+  ins:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12h8.5"/>', sim:'<path d="M10 3v5L5 18a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-10V3M8.5 3h7"/>', rep:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 16v-3M12 16V9M15 16v-5"/>', site:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18"/>',
+  q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2-2.3 3.5M12 17h.01"/>', set:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 7l2.6 1.5M17.2 15.5l2.6 1.5M4.2 17l2.6-1.5M17.2 8.5 19.8 7"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/>', chev:'<path d="m6 9 6 6 6-6"/>', chevu:'<path d="m6 15 6-6 6 6"/>', l:'<path d="m15 18-6-6 6-6"/>', r:'<path d="m9 18 6-6-6-6"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>', back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  file:'<rect x="6" y="3" width="13" height="16" rx="1.5"/><path d="M4 7v14h11M9.5 8h6M9.5 11.5h6M9.5 15h4"/>', doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>', drop:'<path d="M12 3c3.5 4.5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.5-6.5 6-11z" fill="currentColor" stroke="none"/>', db:'<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/>', eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  sort:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>', srch:'<circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/>', lines:'<path d="M4 7h16M7 12h10M10 17h4"/>', updn:'<path d="m8 9 4-4 4 4M8 15l4 4 4-4"/>',
+  omit:'<circle cx="12" cy="12" r="8"/><path d="m6.5 17.5 11-11"/>', cmt:'<path d="M3 5h13v9H8l-5 4z"/><path d="M19 9h2v10l-3-2.5h-8V14"/>', clip:'<path d="m20 11-8.2 8.2a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4L15 6.6"/>', usr:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.3-3.7 4.1-5.5 7.5-5.5s6.2 1.8 7.5 5.5"/>',
+  spk:'<path d="M10 3.5 11.6 8 16 9.5l-4.4 1.6L10 15.5 8.4 11 4 9.5 8.4 8z" fill="currentColor" stroke="none"/><path d="M18 3v4M16 5h4" /><path d="m14 21 6.5-6.5-2-2L12 19v2z"/>', clr:'<path d="M5 6h11M10.5 6l-2 13M15 15l5 5M20 15l-5 5"/>', kb:'<circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/>',
+  chk:'<path d="m6 12.5 4 4 8-9" stroke="#fff" stroke-width="2.6"/>', dbl:'<path d="m7 11 5-5 5 5M7 18l5-5 5 5"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  cloud:'<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.3 4.3 0 0 1-.5 8.5z" fill="currentColor" stroke="none"/>', bolt:'<path d="M13 2 5 13h6l-1 9 8-11h-6z" fill="currentColor" stroke="none"/>', water:'<path d="M12 4c3 4 5 6.6 5 9.5a5 5 0 0 1-10 0C7 10.6 9 8 12 4z" fill="currentColor" stroke="none"/>',
+  trash:'<path d="M5 7h14l-1.2 13H6.2zM9 7V4h6v3M3.5 7h17" fill="currentColor" stroke="none"/><path d="M3.5 7h17M9 7V4h6v3"/>', fac:'<path d="M3 21V10l6 4v-4l6 4V5h6v16z" fill="currentColor" stroke="none"/>', leaf:'<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7" fill="currentColor" stroke-width="1.6"/>',
+  box:'<path d="M4 8h16v12H4zM3 4h18v4H3z" fill="currentColor" stroke="none"/>', ppl:'<circle cx="9" cy="8" r="3.5" fill="currentColor" stroke="none"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5z" fill="currentColor" stroke="none"/><circle cx="17" cy="9" r="2.5" fill="currentColor" stroke="none"/>',
+  scale:'<path d="M12 4v16M6 20h12M4 9l3-5 3 5a3 3 0 0 1-6 0zM14 9l3-5 3 5a3 3 0 0 1-6 0zM5 5h14"/>', bldg:'<path d="M4 21V4h10v17M14 9h6v12" fill="currentColor" stroke="none"/>', globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', coin:'<circle cx="12" cy="12" r="8.5" fill="currentColor" stroke="none"/>',
+};
+const ic = (k, s = 16, w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PEOPLE = {AW:"Angelo Wellens", SA:"Sally Alesha", DL:"Dan Lawson", WN:"Wladimir Nikoluk", LM:"Lena Maurer"};
+// placeholder portraits (randomuser.me); falls back to initials if the image can't load
+const PHOTO = {SA:"https://randomuser.me/api/portraits/women/44.jpg", DL:"https://randomuser.me/api/portraits/men/32.jpg", WN:"https://randomuser.me/api/portraits/men/75.jpg", LM:"https://randomuser.me/api/portraits/women/68.jpg"};
+const av = (p, cls = "") => !p ? `<span class="pav nil ${cls}" title="Unassigned"><svg width="60%" height="60%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 19.5c1.2-3.2 3.6-4.8 6.5-4.8s5.3 1.6 6.5 4.8"/></svg></span>`
+  : PHOTO[p] ? `<span class="pav ph ${cls}" title="${PEOPLE[p]}"><img src="${PHOTO[p]}" alt="" onerror="this.parentNode.classList.remove('ph');this.replaceWith('${p}')"></span>` : `<span class="pav ${cls}" title="${PEOPLE[p]}">${p}</span>`;
+
+// sidebar
+document.getElementById("side").innerHTML = `<button class="yr">${ic("cal", 16)}2024${ic("chev", 14, 2.2)}</button>
+  <div class="sec">${ic("chevu", 10, 2.4)}Workspace</div>
+  <button class="ni">${ic("home")}Home</button><button class="ni on" data-nav="tasks">${ic("task")}Tasks<span class="cnt" id="tcount"></span></button><button class="ni">${ic("csrd")}CSRD<span class="car">${ic("chev", 14)}</span></button><button class="ni">${ic("csrd")}SFDR<span class="car">${ic("chev", 14)}</span></button>
+  <div class="sec">${ic("chevu", 10, 2.4)}Company</div>
+  <button class="ni">${ic("tree")}Org Tree</button><button class="ni" data-nav="lib">${ic("lib")}Data library<span class="cnt w" id="lcount"></span></button>
+  <div class="sec">${ic("chevu", 10, 2.4)}Performance</div>
+  <button class="ni">${ic("ins")}Insights</button><button class="ni">${ic("sim")}Simulations</button><button class="ni">${ic("rep")}Reports</button><button class="ni">${ic("site")}Microsite</button>
+  <div class="sp"></div>
+  <button class="ni">${ic("q")}Help Center</button><button class="ni">${ic("set")}Settings</button>
+  <div class="foot"><img src="atlas_logo.svg" alt="Atlas Metrics">${ic("l", 16, 2)}</div>`;
+
+// ---------- questions per data-collection task
+// q: [type, title, extra]  type: text | yn | num | tbl
+const T = (n, ic_, _total, _pre, qs) => ({n, ic:ic_, total:qs.length, pre:0, qs:qs.map(([type, title, x = {}]) => ({type, title, ...x, st:x.ans ? "done" : "open", val:x.ans ? x.ans : x.rows ? x.rows.map(r => [r, ""]) : "", cm:x.cm || [], files:x.files || [], showCm:!!(x.cm || []).length, showEv:!!(x.files || []).length, as:null, showLog:false,
+  log:[...(x.ans ? [["Submitted","3 February 2025","Angelo Wellens"]] : []), ...((x.cm || []).length ? [["Commented","Today","Angelo Wellens"]] : []), ...((x.files || []).length ? [["Evidence added","Yesterday","Angelo Wellens"]] : []), ["Assigned","14 January 2025","Dan Lawson"], ["Created","14 January 2025","Atlas Metrics"]]}))});
+const logQ = (q, what) => q.log.unshift([what, "Today", PEOPLE[ME]]);
+const logHtml = (q, qi) => q.showLog ? `<div class="qlog"><div class="qlog-h"><small>Log</small><button data-log="${qi}">Hide</button></div>${q.log.map(([w, when, by]) => `<div class="lr"><span>${w}</span><span>${when}</span><span>${by ? `by ${by}` : ""}</span></div>`).join("")}</div>` : "";
+const TOPICS = {
+  env:[
+    T("Emissions (GHG)","cloud",25,23,[["tbl","Gross Scope 1 GHG emissions",{col:"Emission source", unit:"tCO₂e", opts:["Stationary combustion","Mobile combustion","Fugitive emissions"], rows:["Stationary combustion","Mobile combustion"], ans:[["Stationary combustion","412,6"],["Mobile combustion","88,1"]]}],
+      ["num","Percentage of Scope 1 GHG emissions from regulated emission trading schemes",{unit:"%", ans:"64"}]]),
+    T("Energy","bolt",2,0,[["tbl","Total energy consumption from fossil sources",{col:"Fuel", unit:"MWh", opts:["Coal","Crude oil and petroleum","Natural gas"], rows:["Natural gas"]}],
+      ["yn","If the organization operates in high climate impact sectors"]]),
+    T("Climate Risk","drop",14,1,[["text","Description of how climate-related scenario analysis has been used to inform identification and assessment of transition risks and opportunities over short, medium, and long-term",
+        {ai:"We ran a 1.5 °C and a 3 °C scenario based on the IEA Net Zero and Stated Policies pathways. Over the short term (to 2027) the main transition risk is the rising EU carbon price on our gas-fired sites; over the medium term (to 2035) it is the shift of customers to low-carbon products; over the long term the physical exposure of two warehouses in flood-prone regions. The results feed into our risk register and the 2025 capex plan."}],
+      ["yn","If locked-in GHG emissions may jeopardise the achievement of GHG emission reduction targets and drive transition risk"],
+      ["tbl","Total amount of GHG removals and storage related to the organization's upstream and downstream value chain, by removal activity",{col:"Removal activity", unit:"tCO₂e", opts:["Reforestation","Soil carbon","Direct air capture"], rows:["Reforestation","Soil carbon"]}],
+      ["text","Description of the resilience analysis of the strategy and business model in relation to climate change",{ai:"The analysis covers all own operations and tier-1 suppliers. Under both scenarios the business model stays viable; the largest sensitivity is energy cost, which we address with the 2026 heat-pump retrofit and long-term renewable power contracts."}],
+      ["yn","If the organization applies an internal carbon price"]]),
+    T("Water","water",8,0,[["num","Total water consumption",{unit:"m³"}],["yn","If the organization has sites in areas at water risk"],["text","Description of water management policies",{ai:"Our water policy commits all production sites to metering by 2025 and a 15 % reduction in withdrawal per unit produced by 2030, with priority for the two sites in areas of high water stress."}]]),
+    T("Waste","trash",10,0,[["tbl","Total waste generated",{col:"Waste type", unit:"t", opts:["Hazardous","Non-hazardous","Radioactive"], rows:["Hazardous","Non-hazardous"]}],["yn","If the organization has a circular economy policy"]]),
+    T("Pollution","fac",11,0,[["tbl","Emissions of pollutants to air",{col:"Pollutant", unit:"t", opts:["NOx","SOx","Particulate matter (PM10)"], rows:["NOx"]}],["text","Description of actions to prevent and control pollution",{ai:"All sites run an ISO 14001 certified management system. In 2024 we replaced two diesel boilers, which cut NOx emissions by about a third, and introduced quarterly air monitoring at the Linz site."}]]),
+    T("Biodiversity","leaf",6,0,[["yn","If the organization has sites in or near biodiversity-sensitive areas"],["text","Description of the biodiversity transition plan",{ai:"We are mapping all sites against protected areas in 2025 and will set site-level action plans for the three locations within 1 km of a Natura 2000 area."}]]),
+    T("Resources","box",24,0,[["num","Total weight of materials used",{unit:"t"}],["yn","If the organization uses recycled input materials"]]),
+  ],
+  core:[
+    T("General information","bldg",14,9,[["text","Description of the business model and value chain",{ai:"We import and distribute industrial components across the DACH region, sourcing mainly from suppliers in Asia and Eastern Europe and selling to manufacturers and wholesalers."}],["num","Total number of employees (headcount)",{unit:"people"}]]),
+    T("Strategy","globe",12,6,[["yn","If the organization has a sustainability strategy approved by the board"],["text","Description of material impacts, risks and opportunities",{ai:"The double materiality assessment identified climate change, own workforce and business conduct as material topics."}]]),
+    T("Governance bodies","ppl",10,4,[["num","Number of executive board members",{unit:"people"}],["num","Percentage of independent board members",{unit:"%"}]]),
+  ],
+  soc:[
+    T("Own workforce","ppl",14,2,[["tbl","Number of employees by gender",{col:"Gender", unit:"people", opts:["Female","Male","Other","Not reported"], rows:["Female","Male"]}],["num","Rate of recordable work-related accidents",{unit:"per 1M h"}]]),
+    T("Workers in the value chain","globe",11,0,[["yn","If the organization has a supplier code of conduct"],["text","Description of processes to engage with value chain workers",{ai:"Suppliers sign our code of conduct and complete a self-assessment every two years; high-risk suppliers are audited on site."}]]),
+    T("Affected communities","bldg",10,0,[["text","Description of engagement with affected communities",{ai:"We hold a yearly neighbourhood forum at each production site and run a public grievance channel."}],["yn","If any severe human rights incidents were reported"]]),
+  ],
+  gov:[
+    T("Business conduct","scale",12,0,[["yn","If the organization has a whistleblowing channel"],["text","Description of corporate culture policies",{ai:"Our code of conduct is signed by all employees and refreshed with yearly e-learning."}]]),
+    T("Anti-corruption","coin",10,0,[["num","Number of confirmed incidents of corruption or bribery",{unit:"incidents"}],["num","Percentage of employees trained on anti-corruption",{unit:"%"}]]),
+    T("Payment practices","file",8,0,[["num","Average number of days to pay an invoice",{unit:"days"}],["num","Number of legal proceedings for late payment",{unit:"cases"}]]),
+  ],
+};
+
+// ---------- tasks (list)
+// [icon, name, assignee, deadline, deadline colour, status, topics key]
+const TASKS = [
+  ["db","Collect Core data","AW","20/02/2025","red","late","core"],
+  ["db","Collect Environmental data","AW","20/02/2025","red","prog","env"],
+  ["drop","Create double materiality assessment","AW","","","prog"],
+  ["doc","Identify and score IROs","AW","","","prog"],
+  ["db","Collect Social data","DL","31/03/2025","orange","todo","soc"],
+  ["eye","Review data","WN","31/12/2025","","todo"],
+  ["file","Define the reporting scope","AW","","","done"],
+].map(([icon, n, as, dl, dc, st, tk]) => ({icon, n, as, dl, dc, st, tk}));
+const STL = {late:"To-do", todo:"To-do", prog:"In progress", open:"Open", done:"Completed"};
+const S = {tab:"all", sort:{k:"dl", dir:1}, task:-1, topic:0, menu:null, pop:null, up:null};
+const ME = "AW";
+
+// completion for the list; tasks outside data collection use a fixed demo value
+const PCT = {"Create double materiality assessment":60, "Complete stakeholders engagement":35, "Identify and score IROs":20};
+const taskPct = t => { if (t.tk) { const [dn, tot] = tProg(t); return Math.round(dn / tot * 100); } return PCT[t.n] ?? 0; };
+const tProg = t => { const tops = TOPICS[t.tk]; const tot = tops.reduce((a, x) => a + x.total, 0), dn = tops.reduce((a, x) => a + x.pre + x.qs.filter(q => q.st !== "open").length, 0); return [dn, tot]; };
+
+// sidebar badge = my tasks that still need doing
+const syncCount = () => { const el = document.getElementById("tcount"); if (!el) return; const n = TASKS.filter(t => t.as === ME && t.st !== "done").length; el.textContent = n; el.hidden = !n; };
+function renderList(){ syncCount();
+  const qq = (S.q || "").trim().toLowerCase();
+  const rows = TASKS.map((t, i) => [t, i]).filter(([t]) => !qq || t.n.toLowerCase().includes(qq)).filter(([t]) => S.tab === "all" || (S.tab === "mine" && t.as === ME) || (S.tab === "open" && !t.as) || (S.tab === "done" && t.st === "done"));
+  const SO = {late:0, todo:1, open:2, prog:3, done:4}, dv = d => d ? d.split("/").reverse().join("") : null;
+  if (S.sort) { const {k, dir} = S.sort; rows.sort(([a], [b]) => {
+    if (k === "dl") { const x = dv(a.dl), y = dv(b.dl); if (!x || !y) return !x && !y ? 0 : x ? -1 : 1; return x.localeCompare(y) * dir; }
+    if (k === "as" && (!a.as || !b.as)) return !a.as && !b.as ? 0 : a.as ? -1 : 1;
+    const x = k === "st" ? SO[a.st] : k === "as" ? PEOPLE[a.as] : a.n, y = k === "st" ? SO[b.st] : k === "as" ? PEOPLE[b.as] : b.n;
+    return (typeof x === "number" ? x - y : x.localeCompare(y)) * dir; }); }
+  const tab = (k, l) => `<button class="tab ${S.tab === k ? "on" : ""}" data-tab="${k}">${l}${k === "all" ? ic("chev", 12, 2.4) : ""}</button>`;
+  document.getElementById("main").innerHTML = `<div class="lw"><h1>Tasks</h1><p class="sub">Let’s get your ESG data sorted</p>
+    <div class="tbx"><div class="fbar">${tab("all","All")}${tab("mine","My tasks")}${tab("open","Unassigned")}${tab("done","Completed")}<button class="tab" data-newview aria-label="New view">${ic("plus", 14, 2)}</button>
+      <div class="tools"><label class="sbox"><input id="tsearch" placeholder="Search tasks" value="${esc(S.q || "")}" autocomplete="off">${ic("srch", 17, 1.8)}</label></div></div>
+      <div class="tr th"><div></div>${[["n","Task"],["as","Assignee"],["dl","Deadline"],["st","Status"]].map(([k, l]) => `<div><button class="sh ${S.sort?.k === k ? "on" : ""}" data-sort="${k}" aria-label="Sort by ${l.toLowerCase()}">${l}${S.sort?.k === k ? ic(S.sort.dir > 0 ? "chevu" : "chev", 12, 2.4) : ic("updn", 12, 2)}</button></div>`).join("")}<div>Action</div></div>
+      ${rows.length ? rows.map(([t, i]) => `<div class="tr trow" data-i="${i}"><div class="ti">${ic(t.icon, 17)}</div><div class="nm">${esc(t.n)}</div><div class="as">${av(t.as, "s")}</div>
+        <div class="dl ${t.dl ? t.dc : "none"}">${t.dl || "-"}</div><div class="stc"><span class="pill ${t.st}">${STL[t.st]}</span>${t.st === "prog" ? (p => `<span class="mp" title="${p}% complete"><i style="width:${p}%"></i></span><span class="mpn">${p}%</span>`)(taskPct(t)) : ""}</div>
+        <div><button class="act" data-go="${i}">${t.st === "done" || (t.as && t.as !== ME) ? "View" : t.st === "prog" ? "Continue" : "Start"}</button></div></div>`).join("") : `<div class="empty">${qq ? `No tasks match “${esc(S.q)}”` : "No tasks in this view"}</div>`}
+      <div class="pg">${ic("l", 16, 2)}${ic("r", 16, 2)}</div></div>
+    <div class="rp"><h2>2024 Reporting progress</h2><div class="rpg">
+      <button class="rpc add" data-rp="Add report">${ic("plus", 16, 2)}Add report</button>
+      ${[["CSRD",18,"Continue"],["SFDR",0,"Start"]].map(([f, p, a]) => `<div class="rpc"><b>${f}</b><span class="rpb"><i style="width:${p}%"></i></span><span class="rpn"><span>0</span>${p ? `<em style="left:${p}%">${p}%</em>` : ""}<span>100</span></span><button class="act" data-rp="${f}">${a}</button></div>`).join("")}
+    </div></div></div>`;
+}
+
+// ---------- task view
+const GUIDE = {"Gross Scope 1 GHG emissions": "Report direct emissions from sources you own or control, in tonnes of CO₂ equivalent. Add one row per source (stationary combustion such as boilers, mobile combustion such as company vehicles, fugitive emissions such as refrigerant leaks). Use fuel invoices or meter readings × the emission factor.", "Percentage of Scope 1 GHG emissions from regulated emission trading schemes": "Share of your Scope 1 emissions that fall under a regulated scheme such as the EU ETS. Divide ETS-covered emissions by total Scope 1 and enter the result as a percentage. Enter 0 if none of your sites are covered.", "Total energy consumption from fossil sources": "Energy consumed from coal, oil, natural gas and other fossil fuels during the reporting year, in MWh. Add one row per fuel. Take the figures from supplier invoices or meter readings and convert litres or m³ to MWh.", "If the organization operates in high climate impact sectors": "Answer Yes if any of your activities fall under NACE sections A to H or L (e.g. agriculture, manufacturing, energy, construction, transport, real estate).", "Description of how climate-related scenario analysis has been used to inform identification and assessment of transition risks and opportunities over short, medium, and long-term": "Describe which climate scenarios you used (e.g. a 1.5 °C pathway), the time horizons you looked at, and which transition risks and opportunities came out of it, such as carbon pricing, regulation or shifting demand. Two to three short paragraphs is enough.", "If locked-in GHG emissions may jeopardise the achievement of GHG emission reduction targets and drive transition risk": "Locked-in emissions are future emissions from assets or products you already have, such as gas boilers or a vehicle fleet with a long lifetime. Answer Yes if they could stop you meeting your reduction targets.", "Total amount of GHG removals and storage related to the organization's upstream and downstream value chain, by removal activity": "Removals are greenhouse gases taken out of the atmosphere, for example by reforestation or soil carbon projects in your value chain. Add one row per activity, in tonnes of CO₂ equivalent. Do not include purchased carbon credits.", "Description of the resilience analysis of the strategy and business model in relation to climate change": "Explain how resilient your strategy and business model are to climate change: the scope of the analysis, the main assumptions and what you would change if physical or transition risks materialise.", "If the organization applies an internal carbon price": "Answer Yes if you use a carbon price in investment decisions, budgeting or as an internal fee, even if it is only a shadow price.", "Total water consumption": "Water withdrawn minus water discharged during the reporting year, in m³. Use water bills or meter readings for all sites.", "If the organization has sites in areas at water risk": "Answer Yes if any site is in an area of high water stress, for example according to the WRI Aqueduct tool.", "Description of water management policies": "Describe your policies for water use, quality and discharge, which sites they cover and who is responsible for them.", "Total waste generated": "Total waste produced during the reporting year, in tonnes. Add one row per waste type and split hazardous from non-hazardous waste where you can. Your waste contractor's reports are the best source.", "If the organization has a circular economy policy": "Answer Yes if you have a policy covering resource use, reuse, repair or recycling of materials and products.", "Emissions of pollutants to air": "Pollutants released to air, in kg. Add one row per pollutant (e.g. NOx, SOx, particulate matter). Use permit reports or measurement data from your sites.", "Description of actions to prevent and control pollution": "Describe the actions you took this year to prevent or reduce pollution to air, water and soil, and what result you expect from them.", "If the organization has sites in or near biodiversity-sensitive areas": "Answer Yes if any site is in or next to a protected area, such as Natura 2000 or a UNESCO World Heritage site.", "Description of the biodiversity transition plan": "Describe how you plan to bring your business in line with global biodiversity goals: targets, actions and timeline.", "Total weight of materials used": "Total weight of the materials used to make your products and packaging during the reporting year, in tonnes.", "If the organization uses recycled input materials": "Answer Yes if any of the materials you use come from recycled or reused sources."};
+// fallback guidance by answer type, for questions without written help yet
+const guideFor = q => GUIDE[q.title] || ({tbl:`Add one row per ${(q.col || "item").toLowerCase()} and enter the value in ${q.unit} for the reporting year.`, num:`Enter a single value${q.unit ? ` in ${q.unit}` : ""} for the reporting year. Use your most recent audited or internal figures.`, yn:"Answer Yes or No for the reporting year. Add evidence or a comment if the answer needs context.", text:"Describe your approach in a few short paragraphs: what you do, which part of the organization it covers, and who is responsible."})[q.type];
+const fmtD = d => d ? d.replace(/\//g, ".") : "No deadline";
+const cnt = n => n ? `<span class="cnt">${n}</span>` : "";
+const cmEvBtns = (q, qi, onlyUsed) => `${onlyUsed && !q.cm.length && !q.showCm ? "" : `<button class="${q.showCm ? "on" : ""}" data-tcm="${qi}" title="Comments" aria-label="Comments">${ic("cmt", 16)}${cnt(q.cm.length)}</button>`}${onlyUsed && !q.files.length && !q.showEv ? "" : `<button class="${q.showEv ? "on" : ""}" data-tev="${qi}" title="Evidence" aria-label="Evidence">${ic("clip", 16)}${cnt(q.files.length)}</button>`}`;
+function qCard(q, qi, top){
+  const head = `<div class="hd"><span>${esc(top.n)} · ${esc(q.title)}</span><button class="kb" data-menu="${qi}" aria-label="Answer actions">${ic("kb", 16)}</button></div><div class="menu" ${S.menu === qi ? "" : "hidden"}>${q.st === "done" ? `<button data-edit="${qi}">Edit answer</button>${q.cm.length || q.showCm ? "" : `<button data-tcm="${qi}">Add comment</button>`}${q.files.length || q.showEv ? "" : `<button data-tev="${qi}">Add evidence</button>`}` : ""}<button data-log="${qi}">${q.showLog ? "Hide log" : "View log"}</button>${q.st === "omit" ? `<button data-reset="${qi}">Undo omit</button>` : ""}</div>`;
+  const ev = q.showEv ? `<div class="qsec"><small>Evidence documentation</small><div class="fls">${q.files.map((f, fi) => `<span class="fch">${ic("clip", 16)}${esc(f)}<button data-fdel="${qi}:${fi}" aria-label="Remove ${esc(f)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6m0-6-6 6"/></svg></button></span>`).join("")}
+      ${S.up === qi ? `<span class="fch up"><span class="spin"></span>Uploading…</span>` : ""}<button class="addf" data-addf="${qi}">${ic("plus", 14, 2)}Add file</button></div></div>` : "";
+  const cm = q.showCm ? `<div class="qsec"><small>Comment function</small><div class="cin">${av(ME)}<input data-cin="${qi}" placeholder="Leave a comment  ·  type @ to mention  ·  Enter to send"></div>
+      ${q.cm.map(([p, when, t], ci) => `<div class="cm ${ci === 0 && S.newCm == qi ? "new" : ""}">${av(p)}<div class="cmb"><div class="h"><b>${PEOPLE[p]}</b>${when}</div><p>${esc(t).replace(/@([A-Z][a-z]+ [A-Z][a-z]+)/g, '<span class="mn">@$1</span>')}</p></div></div>`).join("")}</div>` : "";
+  if (q.st === "omit") return `<div class="qd om" data-q="${qi}">${head}<div class="ans"><div>Omitted — not applicable for this reporting year</div><button class="undo" data-reset="${qi}">Undo</button></div>${logHtml(q, qi)}</div>`;
+  if (q.st === "done") { const a = q.type === "tbl" ? q.val.filter(r => r[1]).map(r => `${esc(r[0])} · ${esc(r[1])} ${q.unit}`).join("<br>") : q.type === "num" ? `${esc(q.val)} ${q.unit}` : esc(q.val);
+    return `<div class="qd" data-q="${qi}">${head}<div class="ans"><div>${a}</div><span class="ok">${ic("chk", 12)}</span></div>${ev}${cm}${(b => b ? `<div class="qt dq">${b}</div>` : "")(cmEvBtns(q, qi, true))}${logHtml(q, qi)}</div>`; }
+  let input = "";
+  if (q.type === "text") input = `<div class="ta ${q.val ? "filled" : ""}"><textarea data-v="${qi}" placeholder="Start typing...">${esc(q.val)}</textarea><button class="ai" data-ai="${qi}">${ic("spk", 14, 1.6)}Use AI</button><button class="clr" data-clr="${qi}" title="Clear">${ic("clr", 15)}</button></div>`;
+  if (q.type === "yn") input = `<div class="yn">${["Yes","No"].map(o => `<label><input type="radio" name="yn${qi}" data-v="${qi}" value="${o}" ${q.val === o ? "checked" : ""}>${o}</label>`).join("")}</div>`;
+  if (q.type === "num") input = `<div class="nm1"><input data-v="${qi}" value="${esc(q.val)}" placeholder="Enter a value" inputmode="decimal"><span>${q.unit}</span></div>`;
+  if (q.type === "tbl") input = `<div class="qtb"><div class="r h"><div>${q.col}</div><div>Value (${q.unit})</div></div>${q.val.map(([o, v], r) => `<div class="r"><div><select data-v="${qi}" data-r="${r}" data-k="0">${q.opts.map(x => `<option ${x === o ? "selected" : ""}>${x}</option>`).join("")}</select></div><div><input data-v="${qi}" data-r="${r}" data-k="1" value="${esc(v)}" placeholder="0" inputmode="decimal"><span class="u">${q.unit}</span></div></div>`).join("")}</div><button class="addr" data-addrow="${qi}">+ Add row</button>`;
+  return `<div class="qc" data-q="${qi}"><h3>${esc(q.title)}<button class="inf ${q.showInfo ? "on" : ""}" data-info="${qi}" title="What to fill in" aria-label="What to fill in" aria-expanded="${!!q.showInfo}"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><circle cx="8" cy="4.6" r="1.05" fill="#fff"/><rect x="7.1" y="6.7" width="1.8" height="5" rx=".9" fill="#fff"/></svg></button></h3>${q.showInfo ? `<p class="qinfo">${esc(guideFor(q))}</p>` : ""}
+    ${input}${ev}${cm}
+    <div class="qf ${q.showEv || q.showCm ? "sep" : ""}"><div class="qt">${cmEvBtns(q, qi)}<button data-as="${qi}" title="${q.as ? `Assigned to ${PEOPLE[q.as]}` : "Assign"}" aria-label="Assign">${q.as ? av(q.as) : ic("usr", 16)}</button><button data-omit="${qi}">${ic("omit", 15)}Omit</button>
+      <div class="pop qpop" ${S.pop === qi ? "" : "hidden"}><div class="pt">Assign to</div><button data-asp="${qi}:">${av(null, "s")}Unassigned${!q.as ? "<small>Current</small>" : ""}</button>${Object.entries(PEOPLE).map(([k, n]) => `<button data-asp="${qi}:${k}">${av(k, "s")}${n}${q.as === k ? "<small>Assigned</small>" : ""}</button>`).join("")}</div></div>
+      <button class="btn sv" data-save="${qi}">Submit</button></div></div>`;
+}
+const CONF = ["#4538D6","#8b84ee","#1d4ed8","#57cc99","#ffb547","#f472b6"];
+function doneBox(tops, top){
+  const nx = [...tops.slice(S.topic + 1), ...tops.slice(0, S.topic)].find(x => x.qs.some(q => q.st === "open")), party = S.celebrate === S.topic;
+  const bits = party ? Array.from({length:46}, (_, k) => `<i style="left:${(k * 37) % 100}%;background:${CONF[k % CONF.length]};--x:${((k * 53) % 120) - 60}px;--r:${(k * 97) % 720 - 360}deg;--d:${(k % 9) * .05}s;--h:${k % 3 ? 10 : 6}px"></i>`).join("") : "";
+  const d = top.pre + top.qs.length;
+  return `<div class="done-all ${party ? "party" : ""}">${bits ? `<div class="conf">${bits}</div>` : ""}<span class="da-ok">${ic("chk", 18)}</span><b>${esc(top.n)} is complete</b><span>${d} of ${top.total} data points collected for this topic.</span>
+    ${nx ? `<button class="next" data-topic="${tops.indexOf(nx)}">Start on ${esc(nx.n)}${ic("r", 15, 2.2)}</button>` : `<button class="next" data-back>All metrics collected · back to Tasks${ic("r", 15, 2.2)}</button>`}</div>`;
+}
+function renderTask(keepScroll){ syncCount();
+  const D = document.getElementById("dv");
+  if (S.task < 0) { if (!D.firstChild) return; D.firstChild.classList.add("out"); setTimeout(() => { if (S.task < 0) D.innerHTML = ""; }, 170); return; }
+  const t = TASKS[S.task], tops = TOPICS[t.tk], top = tops[S.topic], [dn, tot] = tProg(t);
+  // people assigned to individual questions in this task (besides the task owner)
+  const qas = {}; tops.forEach((x, k) => x.qs.forEach((q, qi) => { if (q.as && q.as !== t.as) (qas[q.as] ||= []).push(k + ":" + qi); }));
+  const others = Object.keys(qas);
+  const sc = D.querySelector(".dvb")?.scrollTop || 0, fresh = !D.firstChild || D.firstChild.classList.contains("out");
+  // remember where every card was and how tall, so size changes can animate (FLIP)
+  const prev = fresh ? null : {task:renderTask.task, topic:renderTask.topic, cards:Object.fromEntries([...D.querySelectorAll(".qs>[data-q]")].map(el => { const r = el.getBoundingClientRect(); return [el.dataset.q, {top:r.top, h:r.height, kind:el.classList[0]}]; })),
+    bars:[...D.querySelectorAll(".tp .pb i")].map(i => i.style.width), hb:D.querySelector(".dvh .bar")?.style.width};
+  renderTask.task = S.task; renderTask.topic = S.topic;
+  const cat = {env:"Environmental", core:"Core", soc:"Social", gov:"Governance"}[t.tk];
+  D.innerHTML = `<div class="dv ${fresh ? "fresh" : ""}"><div class="dvh"><button class="bk" data-back>${ic("back", 16, 2)}Tasks</button><span class="bcs">/</span><h2>${esc(t.n)}</h2><button class="x" data-back aria-label="Close">${ic("x", 20, 2)}</button><span class="bar ${dn === tot ? "full" : ""}" data-w="${Math.max(2, dn / tot * 100)}" style="width:${fresh ? 0 : Math.max(2, dn / tot * 100)}%"></span></div>
+    <div class="dvb"><div class="dvi"><div class="lc">
+      
+      <div class="box det"><h4>Details</h4><div class="kv"><span>Assignee${others.length ? "s" : ""}</span><button class="who" data-tas><span class="stk">${[t.as, ...others].map(p => av(p, "s")).join("")}</span>${others.length ? "" : `<span>${t.as ? PEOPLE[t.as].split(" ")[0] + " " + PEOPLE[t.as].split(" ")[1][0] + "." : "Unassigned"}</span>`}${ic("chev", 12, 2.2)}</button>
+        <div class="pop tpop" hidden>${others.length ? `<div class="pt">Assigned on questions</div>${others.map(p => `<button data-jq="${qas[p][0]}">${av(p, "s")}${PEOPLE[p]}<small>${qas[p].length} question${qas[p].length > 1 ? "s" : ""} ›</small></button>`).join("")}<hr>` : ""}<div class="pt">Assign task to</div><button data-tasp="">${av(null, "s")}Unassigned${!t.as ? "<small>Current</small>" : ""}</button>${Object.entries(PEOPLE).map(([k, n]) => `<button data-tasp="${k}">${av(k, "s")}${n}${t.as === k ? "<small>Assigned</small>" : ""}</button>`).join("")}</div></div><div class="kv"><span>Deadline</span><span>${fmtD(t.dl)}</span></div><div class="kv"><span>Status</span><span class="pill ${t.st}">${STL[t.st]}</span></div><div class="kv"><span>Priority</span><span class="prio">${ic("dbl", 13, 2.2)}${t.dc === "red" ? "High" : "Medium"}</span></div></div>
+      <div class="box"><h4 class="mh">${cat} metrics<span class="mt"><b>${dn}</b> / ${tot}</span></h4>${tops.map((x, k) => { const d = x.pre + x.qs.filter(q => q.st !== "open").length; return `<button class="tp ${k === S.topic ? "on" : ""} ${d === x.total ? "full" : ""}" data-topic="${k}">${ic(x.ic, 14)}${esc(x.n)}<span class="pb"><i style="width:${d / x.total * 100}%"></i></span><em>${d === x.total ? `<span class="tk">${ic("chk", 8, 3.2)}</span>` : ""}<b>${d}</b> /${x.total}</em></button>`; }).join("")}</div>
+    </div><div class="qs">${top.qs.map((q, qi) => qCard(q, qi, top)).join("")}
+      ${top.qs.every(q => q.st !== "open") ? doneBox(tops, top) : ""}</div></div></div></div>`;
+  if (keepScroll) D.querySelector(".dvb").scrollTop = sc;
+  // on a fresh page load the progress bar fills from 0 to where the task stands
+  if (fresh) { const bar = D.querySelector(".bar"); bar.style.transition = "none"; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = "width 1.1s cubic-bezier(.22,1,.36,1) .15s"; bar.style.width = bar.dataset.w + "%"; })); }
+  if (S.celebrate === S.topic) { D.querySelector(".done-all")?.scrollIntoView({behavior:"smooth", block:"center"}); S.celebrate = null; }
+  S.justSaved = null; S.newCm = null;
+  if (prev && prev.task === S.task) {
+    const E = "cubic-bezier(.22,1,.36,1)";
+    if (prev.topic === S.topic) D.querySelectorAll(".qs>[data-q]").forEach(el => {
+      const o = prev.cards[el.dataset.q]; if (!o) return;
+      const r = el.getBoundingClientRect(), dy = o.top - r.top; if (Math.abs(dy) < 1 && Math.abs(o.h - r.height) < 1) return;
+      if (o.kind !== el.classList[0]) el.classList.add("morph");
+      Object.assign(el.style, {transition:"none", height:o.h + "px", transform:`translateY(${dy}px)`, overflow:"hidden"});
+      el.getBoundingClientRect();
+      Object.assign(el.style, {transition:`height .55s ${E}, transform .55s ${E}`, height:r.height + "px", transform:""});
+      setTimeout(() => { Object.assign(el.style, {transition:"", height:"", transform:"", overflow:""}); el.classList.remove("morph"); }, 580);
+    });
+    // progress bars glide from their old value instead of jumping
+    D.querySelectorAll(".tp .pb i").forEach((i, k) => { const w = i.style.width; if (prev.topic !== undefined && prev.bars[k] != null && prev.bars[k] !== w) { const tp = i.closest(".tp"), f = tp.classList.contains("full"); i.style.transition = "none"; i.style.width = prev.bars[k]; tp.classList.remove("full"); i.getBoundingClientRect(); i.style.transition = ""; i.style.width = w; if (f) tp.classList.add("full"); } });
+    const hb = D.querySelector(".dvh .bar"); if (hb && prev.hb && prev.hb !== hb.style.width) { const w = hb.style.width; const f = hb.classList.contains("full"); hb.style.transition = "none"; hb.style.width = prev.hb; hb.classList.remove("full"); hb.getBoundingClientRect(); hb.style.transition = ""; hb.style.width = w; if (f) hb.classList.add("full"); }
+  }
+}
+const openTask = i => { const t = TASKS[i]; if (!t.tk) return toast(`“${t.n}” opens in its own module`); S.task = i; S.menu = S.pop = null; const tops = TOPICS[t.tk]; const pref = t.tk === "env" && tops[1].qs.some(q => q.st === "open") ? 1 : tops.findIndex(x => x.qs.some(q => q.st === "open")); S.topic = pref < 0 ? 0 : pref; renderTask(); };
+const closeTask = () => { S.task = -1; S.menu = S.pop = null; renderTask(); renderList(); };
+document.addEventListener("click", e => { const b = e.target.closest("[data-rp]"); if (!b) return; e.stopPropagation(); toast(b.dataset.rp === "Add report" ? "Add report is not part of this prototype" : `${b.dataset.rp} opens in its own module`); }, true);
+let tt; const toast = t => { const T_ = document.getElementById("toast"); T_.textContent = t; T_.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => T_.classList.remove("on"), 2200); };
+const answered = q => q.type === "tbl" ? q.val.some(r => String(r[1]).trim()) : String(q.val).trim() !== "";
+const touch = () => { const t = TASKS[S.task]; if (t.st === "late" || t.st === "todo" || t.st === "open") t.st = "prog"; const [dn, tot] = tProg(t); if (dn >= tot) t.st = "done"; };
+
+// ---------- events
+document.addEventListener("click", e => {
+  const t = e.target, b = t.closest("button");
+  const hideAll = () => { document.querySelectorAll(".menu,.pop").forEach(m => m.hidden = true); S.menu = S.pop = null; };
+  if ((S.menu != null && !t.closest(".menu,[data-menu]")) || (S.pop != null && !t.closest(".pop,[data-as],[data-tas]"))) hideAll();
+  if (S.task < 0) {
+    if (b?.dataset.tab) { S.tab = b.dataset.tab; return renderList(); }
+    // click a header: ascending, then descending, then back to the default order
+    if (b?.dataset.sort) { const k = b.dataset.sort; S.sort = S.sort?.k !== k ? {k, dir:1} : S.sort.dir > 0 ? {k, dir:-1} : k === "dl" ? {k, dir:1} : {k:"dl", dir:1}; return renderList(); }
+    if (b?.dataset.newview != null) return toast("Save the current filters as a new view");
+    if (b?.dataset.tool) return toast(`${b.dataset.tool} the task list`);
+    if (b?.closest(".ni,.org,.yr,.ib,.help,.pg")) return;
+    const r = t.closest(".trow"); if (r) return openTask(+r.dataset.i);
+    return;
+  }
+  if (!b) return;
+  const top = TOPICS[TASKS[S.task].tk][S.topic], d = b.dataset;
+  const Q = k => top.qs[+d[k]];
+  if (d.back != null) return closeTask();
+  if (d.info != null) { const q = top.qs[+d.info]; q.showInfo = !q.showInfo; return renderTask(true); }
+  if (d.jq) { const [k, qi] = d.jq.split(":"); S.topic = +k; S.menu = S.pop = null; renderTask(); const c = document.querySelector(`.qs [data-q="${qi}"]`); if (c) { c.scrollIntoView({block:"center", behavior:"smooth"}); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600); } return; }
+  if (d.topic) { S.topic = +d.topic; S.menu = S.pop = null; renderTask(); document.querySelector(".dvb").scrollTop = 0; return; }
+  if (d.tas != null) { const p = b.closest(".kv").querySelector(".tpop"), open = p.hidden; hideAll(); if (open) { p.hidden = false; S.pop = "task"; } return; }
+  if (d.tasp != null) { const t2 = TASKS[S.task]; t2.as = d.tasp || null; S.pop = null; toast(t2.as ? `Task assigned to ${PEOPLE[t2.as]}` : "Task unassigned"); return renderTask(true); }
+  if (d.menu != null) { const qi = +d.menu, open = S.menu !== qi; hideAll(); if (open) { b.closest(".qd").querySelector(".menu").hidden = false; S.menu = qi; } return; }
+  if (d.log != null) { const q = Q("log"); q.showLog = !q.showLog; S.menu = null; return renderTask(true); }
+  if (d.edit != null) { const q = Q("edit"); q.st = "open"; logQ(q, "Re-opened"); S.menu = null; touch(); return renderTask(true); }
+  if (d.reset != null) { const q = Q("reset"); logQ(q, q.st === "done" ? "Answer cleared" : "Omit undone"); if (q.st === "done") q.val = q.type === "tbl" ? q.val.map(r => [r[0], ""]) : ""; q.st = "open"; S.menu = null; toast(q.st === "open" ? "Question re-opened" : ""); return renderTask(true); }
+  if (d.omit != null) { Q("omit").st = "omit"; logQ(Q("omit"), "Omitted"); touch(); if (top.qs.every(x => x.st !== "open")) S.celebrate = S.topic; else toast("Question omitted"); return renderTask(true); }
+  if (d.tcm != null) { S.menu = null; const q = Q("tcm"); q.showCm = !q.showCm; renderTask(true); if (q.showCm) document.querySelector(`[data-cin="${d.tcm}"]`)?.focus(); return; }
+  if (d.tev != null) { S.menu = null; const q = Q("tev"); q.showEv = !q.showEv; return renderTask(true); }
+  if (d.as != null) { const qi = +d.as, open = S.pop !== qi; hideAll(); if (open) { b.closest(".qt").querySelector(".qpop").hidden = false; S.pop = qi; } return; }
+  if (d.asp != null) { const [qi, k] = d.asp.split(":"); top.qs[+qi].as = k || null; logQ(top.qs[+qi], k ? `Assigned to ${PEOPLE[k]}` : "Unassigned"); if (!k) { S.pop = null; toast("Question unassigned"); return renderTask(true); } S.pop = null; toast(`Assigned to ${PEOPLE[k]}`); return renderTask(true); }
+  if (d.addf != null) { if (S.up != null) return; const qi = +d.addf, at = S.task, tp = S.topic; S.up = qi; renderTask(true);
+    const pool = ["Scope_emissions_2024.xlsx","Energy_invoices_2024.pdf","Scenario_analysis.docx","Meter_readings.xlsx","Board_minutes_Q4.pdf","Supplier_report_2024.pdf"]; const f = pool[(S.nf = (S.nf ?? -1) + 1) % pool.length];
+    return setTimeout(() => { const q = TOPICS[TASKS[at].tk][tp].qs[qi]; q.files.push(f); logQ(q, "Evidence added"); S.up = null; if (S.task === at) renderTask(true); }, 1000); }
+  if (d.fdel) { const [qi, fi] = d.fdel.split(":").map(Number); const f = top.qs[qi].files.splice(fi, 1)[0]; toast(`${f} removed`); return renderTask(true); }
+  if (d.addrow != null) { const q = Q("addrow"); q.val.push([q.opts.find(o => !q.val.some(r => r[0] === o)) || q.opts[0], ""]); return renderTask(true); }
+  if (d.clr != null) { Q("clr").val = ""; return renderTask(true); }
+  if (d.ai != null) { const q = Q("ai"), qi = +d.ai, full = q.ai || "Draft answer generated from your uploaded evidence."; let n = 0; b.disabled = true;
+    const ta = document.querySelector(`textarea[data-v="${qi}"]`); ta.closest(".ta").classList.add("filled");
+    const step = () => { n = Math.min(full.length, n + 6); q.val = full.slice(0, n); ta.value = q.val; if (n < full.length) requestAnimationFrame(step); }; return step(); }
+  if (d.draft != null) return toast("Draft saved");
+  if (d.save != null) { const q = Q("save"); if (!answered(q)) return toast("Add an answer before submitting");
+    q.st = "done"; q.showCm = q.showEv = q.showInfo = false; logQ(q, "Submitted"); S.justSaved = +d.save; touch(); if (top.qs.every(x => x.st !== "open")) S.celebrate = S.topic; else toast("Answer submitted"); return renderTask(true); }
+});
+document.addEventListener("input", e => { const t = e.target;
+  if (t.id === "tsearch") { S.q = t.value; const pos = t.selectionStart; renderList(); const n = document.getElementById("tsearch"); n.focus(); n.setSelectionRange(pos, pos); return; }
+  if (S.task < 0 || t.dataset.v == null) return; const q = TOPICS[TASKS[S.task].tk][S.topic].qs[+t.dataset.v];
+  if (t.dataset.r != null) q.val[+t.dataset.r][+t.dataset.k] = t.value; else q.val = t.value;
+  if (t.tagName === "TEXTAREA") t.closest(".ta").classList.toggle("filled", !!t.value); });
+document.addEventListener("change", e => { const t = e.target; if (S.task < 0 || t.dataset.v == null) return; const q = TOPICS[TASKS[S.task].tk][S.topic].qs[+t.dataset.v];
+  if (t.dataset.r != null) q.val[+t.dataset.r][+t.dataset.k] = t.value; else q.val = t.value; });
+// the card you're on: the one under the mouse, else the one you last touched
+let HOVQ = null, LASTQ = null;
+document.addEventListener("mouseover", e => { const c = e.target.closest?.(".qs .qc"); HOVQ = c ? c.dataset.q : null; });
+document.addEventListener("pointerdown", e => { const c = e.target.closest?.(".qs .qc"); if (c) LASTQ = c.dataset.q; }, true);
+// ---------- @mentions
+let MN = null;
+const mnClose = () => { document.querySelector(".mnp")?.remove(); MN = null; };
+const mnDraw = () => { document.querySelector(".mnp")?.remove(); if (!MN) return; const p = document.createElement("div"); p.className = "mnp";
+  p.innerHTML = MN.items.length ? MN.items.map((k, j) => `<button data-mnp="${k}" class="${j === MN.i ? "on" : ""}">${av(k, "s")}${PEOPLE[k]}</button>`).join("") : `<div class="mne">No one matches</div>`;
+  p.style.left = MN.inp.offsetLeft + "px"; MN.inp.parentElement.appendChild(p); };
+const mnPick = k => { const {inp, at} = MN, c = inp.selectionStart, ins = "@" + PEOPLE[k] + " "; inp.value = inp.value.slice(0, at) + ins + inp.value.slice(c); const pos = at + ins.length; mnClose(); inp.focus(); inp.setSelectionRange(pos, pos); };
+document.addEventListener("input", e => { const t = e.target; if (t.dataset?.cin == null) return;
+  const c = t.selectionStart, m = /(^|\s)@(\w*)$/.exec(t.value.slice(0, c)); if (!m) return mnClose();
+  const q = m[2].toLowerCase(), items = Object.keys(PEOPLE).filter(k => k !== ME && PEOPLE[k].toLowerCase().split(" ").some(w => w.startsWith(q)));
+  MN = {inp:t, at:c - m[2].length - 1, items, i:0}; mnDraw(); });
+document.addEventListener("mousedown", e => { const b = e.target.closest?.("[data-mnp]"); if (b && MN) { e.preventDefault(); mnPick(b.dataset.mnp); } });
+document.addEventListener("focusout", e => { if (MN && e.target === MN.inp) setTimeout(() => { if (MN && document.activeElement !== MN.inp) mnClose(); }, 0); });
+
+document.addEventListener("keydown", e => {
+  const t = e.target;
+  if (MN && t === MN.inp) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = MN.items.length; if (n) { MN.i = (MN.i + (e.key === "ArrowDown" ? 1 : n - 1)) % n; mnDraw(); } return; }
+    if ((e.key === "Enter" || e.key === "Tab") && MN.items.length) { e.preventDefault(); mnPick(MN.items[MN.i]); return; }
+    if (e.key === "Escape") { e.stopPropagation(); mnClose(); return; }
+  }
+  if (t.dataset?.cin != null && e.key === "Enter" && t.value.trim()) { const q = TOPICS[TASKS[S.task].tk][S.topic].qs[+t.dataset.cin]; q.cm.unshift([ME, "Just now", t.value.trim()]); const tagged = [...new Set([...t.value.matchAll(/@([A-Z][a-z]+ [A-Z][a-z]+)/g)].map(x => x[1]).filter(n => Object.values(PEOPLE).includes(n)))]; if (tagged.length) setTimeout(() => toast(`${tagged.join(" and ")} ${tagged.length > 1 ? "were" : "was"} notified`), 50); S.newCm = t.dataset.cin; logQ(q, "Commented"); renderTask(true); document.querySelector(`[data-cin="${t.dataset.cin}"]`)?.focus(); return; }
+  // Enter in the card you're answering submits it (⌘/Ctrl+Enter inside a multi-line text box)
+  if (e.key === "Enter" && !e.isComposing && t.closest?.(".qs [data-q]") && t.matches("input,select,textarea") && t.dataset.cin == null && (t.tagName !== "TEXTAREA" || e.metaKey || e.ctrlKey)) {
+    const sv = t.closest("[data-q]").querySelector("[data-save]"); if (sv) { e.preventDefault(); sv.click(); } return; }
+  // nothing focused (e.g. after picking Yes/No the card re-renders): Enter submits the card you're on
+  if (e.key === "Enter" && S.task >= 0 && !e.isComposing && (t === document.body || t === document.documentElement || !t.closest?.("input,textarea,select,button,[contenteditable]"))) {
+    const q = HOVQ ?? LASTQ, sv = q != null && document.querySelector(`.qs .qc[data-q="${q}"] [data-save]`); if (sv) { e.preventDefault(); sv.click(); } return; }
+  if (e.key === "Escape" && S.task >= 0) { if (S.menu != null || S.pop != null) { document.querySelectorAll(".menu,.pop").forEach(m => m.hidden = true); S.menu = S.pop = null; return; } closeTask(); }
+});
+
+// ---------- Data library (Data library menu item)
+// Ported from the portfolio demo build (mortgage-radar-video/src/AtlasLibrary.tsx): same data, layout and tokens,
+// but every step you saw in the video is now a click: filter by fund, search, open a data point,
+// then confirm, correct or notify in the Quality check tab.
+const LP = {
+  doc:"M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5",
+  db:"M4 5.5C4 4.1 7.6 3 12 3s8 1.1 8 2.5S16.4 8 12 8 4 6.9 4 5.5zM4 5.5v13c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5v-13M4 12c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5",
+  calc:"M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01",
+  warn:"M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0zM12 10v4M12 17.5v.01",
+  chat:"M4 5h16v11H9l-5 4z", eye:"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z",
+  shield:"M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6zM9 12l2 2 4-4", check:"m5 12 5 5 9-10", pen:"M4 20h4L19 9l-4-4L4 16z",
+  bell:"M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4", sort:"M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4", x:"M6 6l12 12M18 6 6 18",
+  search:"M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-3.5-3.5", right:"m9 6 6 6-6 6", chev:"m6 9 6 6 6-6", plus:"M12 5v14M5 12h14",
+  share:"M12 3v12M8 7l4-4 4 4M5 12v8h14v-8", net:"M12 5a2 2 0 1 1 0-.01M5 19a2 2 0 1 1 0-.01M19 19a2 2 0 1 1 0-.01M12 7v4M12 11l-6 6M12 11l6 6",
+};
+const li = (n, s = 16, c = "currentColor", w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${LP[n]}"/></svg>`;
+const ACME = ["Acme GP","acme",""], SELLERX = ["SellerX","sellerx","Fund 2"], FORTO = ["Forto","tacto","Fund 1"];
+const LIB = [
+  {ic:"doc", cat:"ESG Incorporation", data:"Processes to report major ESG incidents", res:"Yes", who:ACME, src:"Direct entry", attr:[], st:"Complete"},
+  {ic:"doc", cat:"Social", data:"Number of ESG incidents", res:"23", who:ACME, src:"Direct entry", attr:["warn"], st:"Complete"},
+  {ic:"db", cat:"ESG Incorporation", data:"Percentage of total investments", res:"25%", who:["Hera","hera","Fund 1"], src:"Network", attr:[], st:"Complete"},
+  {ic:"db", cat:"Climate risk", data:"Total Scope 3 emissions", res:"100,000 tCO₂e", who:SELLERX, src:"Network", attr:["warn"], st:"Complete"},
+  {ic:"db", cat:"Climate risk", data:"Scope 1 emissions", res:"1,240 tCO₂e", who:SELLERX, src:"Network", attr:[], st:"Complete"},
+  {ic:"db", cat:"Climate risk", data:"Revenue from fossil fuels", res:"100,000", who:SELLERX, src:"Network", attr:["warn"], st:"Complete"},
+  {ic:"db", cat:"Social", data:"Average ESG incidents", res:"23", who:FORTO, src:"Network", attr:["warn"], st:"Complete"},
+  {ic:"calc", cat:"Governance", data:"Board gender diversity", res:"38%", who:["Afilo","afilo","Fund 2"], src:"Auto calculated", attr:["chat"], st:"In progress"},
+  {ic:"db", cat:"Climate risk", data:"Strategies for using renewable energy", res:"–", who:FORTO, src:"Direct entry", attr:["chat"], st:"Open"},
+];
+const QROWS = [
+  {ic:"doc", cat:"Social", data:"Number of ESG incidents", res:"23", exp:"0–5", who:ACME, chk:"Outlier"},
+  {ic:"doc", cat:"Governance", data:"Number of female partners", res:"0", exp:"1–12", who:ACME, chk:"Outlier"},
+  {ic:"db", cat:"Social", data:"Average ESG incidents", res:"23", exp:"0–5", who:FORTO, chk:"Outlier"},
+  {ic:"db", cat:"Climate risk", data:"Revenue from fossil fuels", res:"100,000", exp:"0", who:SELLERX, chk:"Error"},
+  {ic:"db", cat:"Climate risk", data:"Total Scope 3 emissions", res:"100,000", exp:"2k–40k", who:SELLERX, chk:"Outlier"},
+  {ic:"warn", cat:"Critical datapoints", data:"12 of 26 required values", res:"", exp:"0%", who:SELLERX, chk:"Missing data", miss:47, notified:true, req:14},
+  {ic:"warn", cat:"Critical datapoints", data:"18 of 26 required values", res:"", exp:"0%", who:FORTO, chk:"Missing data", miss:67, req:18},
+].map(r => ({...r, done:null, edit:false, val:r.res}));
+const LS = {tab:"data", fund:null, q:"", search:false, open:-1, qf:"check", std:"All"};
+// Track progress overview on the Data points tab, after the Tasks "Track progress" view (Figma Tasks-Management, Progress):
+// progress by status, for any standard. Sample numbers that add up to the 164 data points.
+const STD = {All:[138, 14, 12], KfW:[36, 2, 2], SFDR:[47, 6, 5], CSRD:[55, 6, 5]};
+const src = w => `<span class="src"><img src="lib/${w[1]}.png" alt="">${w[0]}${w[2] ? `<i>${w[2]}</i>` : ""}</span>`;
+const fundOk = w => !LS.fund || (LS.fund === "Acme GP" ? w[0] === "Acme GP" : w[2] === LS.fund);
+const qOpen = () => QROWS.filter(r => !r.done && !r.miss).length;
+const qThings = () => QROWS.filter(r => !r.done).length;
+const syncLib = () => { const el = document.getElementById("lcount"); if (el) el.textContent = qThings(); };
+const pills = (on, extra = "") => `<button class="pill all">All ${li("chev", 13)}</button>${["Acme GP","Fund 1","Fund 2"].map(f => `<button class="pill ${on === f ? "on" : ""}" data-lfund="${f}">${f}</button>`).join("")}<span class="lsep"></span>${extra}`;
+
+function renderLib(keep){
+  syncLib();
+  const M = document.getElementById("main"), y = keep ? M.scrollTop : 0;
+  const tabs = `<div class="ltabs"><button class="${LS.tab === "data" ? "on" : ""}" data-ltab="data">Data points <span class="lct">164</span></button>
+    <button class="${LS.tab === "qc" ? "on" : ""}" data-ltab="qc">${li("shield", 15)}Quality check <span class="lct w">${qThings()}</span></button>
+    <button data-ltab="req">Requests</button></div>`;
+  M.innerHTML = `<div class="lb"><h1>Data library</h1><p class="lsub">Every data point your funds and portfolio companies shared</p>${tabs}${LS.tab === "data" ? libData() : libQc()}</div>`;
+  M.scrollTop = y;
+  if (LS.search) { const i = document.getElementById("libq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  renderDrawer();
+}
+function libData(){
+  const q = LS.q.trim().toLowerCase();
+  const rows = LIB.map((r, i) => [r, i]).filter(([r]) => fundOk(r.who) && (!q || (r.data + " " + r.cat).toLowerCase().includes(q)));
+  const search = LS.search || LS.q ? `<label class="lsearch">${li("search", 14)}<input id="libq" value="${esc(LS.q)}" placeholder="Search data points"></label>` : `<button class="sq" data-lsearch aria-label="Search">${li("search", 14)}</button>`;
+  const [done, prog, open] = STD[LS.std], tot = done + prog + open, pc = n => Math.round(n / tot * 100), fl = qThings();
+  const seg = [["Complete", done, "#8bc493"], ["In progress", prog, "#9dbff5"], ["Open", open, "#d0d0d0"]];
+  const sum = `<div class="lsum dsum"><span class="sh">${li("db", 20)}</span>
+      <div><div class="k">TRACK PROGRESS · 2023 <span>${LS.std === "All" ? "All standards" : LS.std}</span></div><div class="big">${done} of ${tot} complete <small>${pc(done)}%</small></div></div>
+      <div class="bars"><div class="bar">${seg.map(([, n, c]) => `<i style="flex:${n};background:${c}"></i>`).join("")}</div>
+        <div class="leg">${seg.map(([t, n, c]) => `<span><u style="background:${c}"></u><b>${pc(n)}%</b> ${t}</span>`).join("")}</div></div>
+      ${fl ? `<button class="lbtn" data-lreviewqc>${li("warn", 13, "#e08a1e", 2)}${fl} flagged ${li("right", 13)}</button>` : `<span class="lbtn okb">${li("check", 13, "currentColor", 2)}Nothing flagged</span>`}</div>`;
+  return sum + `<div class="lcard"><div class="lbar">${pills(LS.fund, `<button class="pill" data-lsoon="CSRD">CSRD</button><button class="pill" data-lsoon="SFDR">SFDR</button><button class="sq" style="border:0" data-lsoon="A new filter">${li("plus", 15)}</button>`)}<span class="r">${search}<button class="sq" data-lsoon="Sort">${li("sort", 14)}</button></span></div>
+    <div class="lgrid dgrid lhead"><span></span><span>Category</span><span>Data</span><span>Result</span><span>Reported by</span><span>Source</span><span>Attributes</span><span>Status</span><span></span></div>
+    ${rows.map(([r, i]) => `<div class="lgrid dgrid lrow ${LS.open === i ? "sel" : ""}" data-lrow="${i}"><span class="lic">${li(r.ic)}</span><span>${r.cat}</span><span>${r.data}</span><span class="lres">${r.res}</span><span>${src(r.who)}</span><span><span class="chip">${r.src}</span></span>
+      <span style="gap:8px">${li("chat", 15, r.attr.includes("chat") ? "#3a2fb8" : "#d6d6d6")}${li("warn", 15, r.attr.includes("warn") && !resolved(r) ? "#e08a1e" : "#d6d6d6")}${li("eye", 15, "#d6d6d6")}</span>
+      <span><span class="tag ${r.st === "Complete" ? "g" : r.st === "Open" ? "n" : "b"}">${r.st}</span></span><span><span class="go">${li("right", 14)}</span></span></div>`).join("") || `<div class="lempty">No data points match${LS.q ? ` “${esc(LS.q)}”` : ""}${LS.fund ? ` in ${LS.fund}` : ""}.</div>`}
+    <div class="lfoot">Showing ${rows.length} of 164 data points</div></div>`;
+}
+// a flagged data point counts as resolved once its quality check was confirmed or corrected
+const resolved = r => QROWS.some(x => x.data === r.data && x.who[0] === r.who[0] && x.done);
+function libQc(){
+  const c = QROWS.filter(r => r.done).length, call = qOpen(), passed = 157 + c, things = qThings();
+  const miss = QROWS.filter(r => r.miss), toNotify = miss.filter(r => !r.notified).length;
+  const F = {check:r => !r.done, out:r => !r.done && r.chk === "Outlier", err:r => !r.done && r.chk === "Error", miss:r => !!r.miss, pass:r => !!r.done};
+  const rows = QROWS.map((r, i) => [r, i]).filter(([r]) => fundOk(r.who) && F[LS.qf](r));
+  const cnt = k => QROWS.filter(F[k]).length;
+  const qp = (k, t, n) => `<button class="pill ${LS.qf === k ? "on" : ""}" data-lqf="${k}">${t} <b>${n}</b></button>`;
+  const row = ([r, i]) => {
+    const tag = r.done ? `<span class="tag g">${li("check", 12, "currentColor", 2.2)}${r.done === "confirmed" ? "Confirmed" : "Corrected"}</span>` : `<span class="tag ${r.chk === "Outlier" ? "y" : "r"}">${r.chk}</span>`;
+    let res = `<span class="lres ${r.done === "corrected" ? "fix" : ""}">${esc(r.val)}</span>`;
+    if (r.miss) res = `<span class="miss"><span><u style="width:${r.miss}%"></u></span><b class="lres">${r.miss}%</b></span>`;
+    if (r.edit) res = `<label class="ledit"><input data-ledit="${i}" value="${esc(r.val)}"><kbd>↵</kbd></label>`;
+    let acts;
+    if (r.miss) acts = r.notified ? `<span class="tag g">${li("check", 12, "currentColor", 2.2)}Company notified</span>` : `<button class="lbtn sm" data-lnotify="${i}">${li("bell", 13, "currentColor", 2)}Notify company</button>`;
+    else if (r.done) acts = `<span class="lok">${li("check", 13, "currentColor", 2.2)}${r.done === "confirmed" ? "Value confirmed" : "Value updated"}</span>`;
+    else acts = `<button class="lbtn sm" data-lconfirm="${i}">${li("check", 13, "currentColor", 2)}Confirm</button><button class="lbtn sm" data-lcorrect="${i}" ${r.edit ? 'style="border-color:#6f64e0;color:#3a2fb8"' : ""}>${li("pen", 13, "currentColor", 2)}Correct</button>`;
+    return `<div class="lgrid qgrid lrow ${r.done ? "ok" : r.edit ? "ed" : ""}" data-lq="${i}"><span class="lic ${r.ic === "warn" ? "red" : ""}">${li(r.ic)}</span><span>${r.cat}</span><span>${r.data}</span><span>${res}</span><span style="color:#6b6b6b">${r.exp}</span><span>${src(r.who)}</span><span>${tag}</span><span>${acts}<span class="go" data-lgo="${i}">${li("right", 14)}</span></span></div>`;
+  };
+  return `<div class="lsum"><span class="sh">${li("shield", 20)}</span>
+      <div><div class="k">KFW QUALITY CHECK · 2023 <span>Review in 9 days</span></div><div class="big">${things} ${things === 1 ? "thing" : "things"} to check <small>${passed} of 164 passed</small></div></div>
+      <div class="bars"><div class="bar"><i style="flex:${passed};background:#5fbf86"></i><i style="flex:${call};min-width:${4 * call}px;background:#eba13a"></i><i style="flex:2;min-width:8px;background:#d2553e"></i></div>
+        <div class="leg"><span><u style="background:#5fbf86"></u><b>${passed}</b> passed</span><span><u style="background:#eba13a"></u><b>${call}</b> need your call</span><span><u style="background:#d2553e"></u><b>${miss.length}</b> missing data</span></div></div>
+      ${toNotify ? `<button class="lbtn" data-lnotifyall>Notify ${toNotify} ${toNotify === 1 ? "company" : "companies"}</button>` : `<span class="lbtn okb">${li("check", 13, "currentColor", 2)}All notified</span>`}
+      <button class="lbtn pr" data-lreview ${call ? "" : "disabled style=\"opacity:.5\""}>Review ${call} ${call === 1 ? "value" : "values"} ${li("right", 14)}</button></div>
+    <div class="lcard"><div class="lbar">${pills(LS.fund, qp("check", "To check", cnt("check")) + qp("out", "Outliers", cnt("out")) + qp("err", "Errors", cnt("err")) + qp("miss", "Missing data", cnt("miss")) + qp("pass", "Passed", passed))}<span class="r"><button class="sq" data-lsoon="Search">${li("search", 14)}</button><button class="sq" data-lsoon="Sort">${li("sort", 14)}</button></span></div>
+      <div class="lgrid qgrid lhead"><span></span><span>Category</span><span>Data</span><span>Result</span><span>Expected</span><span>Source</span><span>Check</span><span style="padding-right:48px">Actions</span></div>
+      ${rows.map(row).join("") || `<div class="lempty">${LS.qf === "check" ? "All checked. Nothing left that needs your call." : "Nothing here."}</div>`}
+      ${LS.qf === "pass" ? `<div class="lfoot">Plus 157 values that passed the check automatically</div>` : ""}</div>`;
+}
+function renderDrawer(){
+  document.querySelectorAll(".lscrim,.ldr").forEach(n => n.remove());
+  if (LS.open < 0) return;
+  const r = LIB[LS.open], flagged = r.attr.includes("warn") && !resolved(r), scope = r.data === "Total Scope 3 emissions";
+  const [num, unit] = r.res.split(" ");
+  let chart = "";
+  if (scope) { // four years, the expected band behind, the jump in amber
+    const IW = 404, CH = 112, TOP = 26, MAX = 110, vals = [12, 14, 18, 100], px = i => 26 + i * ((IW - 60) / 3), py = v => TOP + (CH - TOP) * (1 - v / MAX), P = vals.map((v, i) => [px(i), py(v)]);
+    chart = `<div class="chart"><svg width="${IW}" height="${CH + 22}" style="display:block"><defs><linearGradient id="dra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4538D6" stop-opacity=".14"/><stop offset="1" stop-color="#4538D6" stop-opacity="0"/></linearGradient></defs>
+      ${[0, 1, 2].map(g => `<line x1="12" x2="${IW - 12}" y1="${TOP + g * ((CH - TOP) / 2)}" y2="${TOP + g * ((CH - TOP) / 2)}" stroke="#ececf0" stroke-dasharray="2 4"/>`).join("")}
+      <rect x="12" width="${IW - 24}" y="${py(40)}" height="${py(2) - py(40)}" rx="6" fill="#e7f5ec" opacity=".9"/><text x="18" y="${py(40) - 6}" font-size="10" font-weight="600" fill="#3f9a63">Expected 2k–40k</text>
+      <path d="M${P[0]} L${P[1]} L${P[2]} L${P[2][0]},${CH} L${P[0][0]},${CH} Z" fill="url(#dra)"/><path d="M${P[0]} L${P[1]} L${P[2]}" fill="none" stroke="#4538D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="${P[2][0]}" y1="${P[2][1]}" x2="${P[3][0]}" y2="${P[3][1]}" stroke="#e08a1e" stroke-width="2" stroke-linecap="round"/>
+      ${P.slice(0, 3).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" stroke="#4538D6" stroke-width="2"/>`).join("")}<circle cx="${P[3][0]}" cy="${P[3][1]}" r="10" fill="#e08a1e" opacity=".18"/><circle cx="${P[3][0]}" cy="${P[3][1]}" r="4.5" fill="#e08a1e" stroke="#fff" stroke-width="2"/>
+      <text x="${P[3][0] - 40}" y="${P[3][1] + 4}" font-size="11" font-weight="600" fill="#a8641f">100k</text>
+      ${["2020", "2021", "2022", "2023"].map((y, i) => `<text x="${px(i)}" y="${CH + 15}" text-anchor="middle" font-size="10.5" font-weight="${i === 3 ? 600 : 500}" fill="${i === 3 ? "#191919" : "#9a9a9a"}">${y}</text>`).join("")}</svg></div>`; }
+  const flag = flagged ? `<div class="flag"><div style="display:flex;gap:10px"><span class="fi">${li("warn", 15, "currentColor", 2)}</span><div><div style="font-size:13px;font-weight:600">Outlier <span style="color:#9a9a9a;font-weight:500">· flagged by KfW’s quality check</span></div>
+      <div style="font-size:12.5px;color:#5e5e5e;margin-top:3px;line-height:1.45">${scope ? "2.5× above the range for a company this size and sector." : "Outside the range expected for a company this size and sector."}</div></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px;padding-left:38px"><button class="lbtn pr" data-lreviewqc>${li("shield", 13, "currentColor", 2)}Review in Quality check</button><button class="lbtn" data-lsoon="Ask ${r.who[0]}">${li("chat", 13, "currentColor", 2)}Ask ${r.who[0]}</button></div></div>` : "";
+  const net = r.src === "Network";
+  const act = [flagged ? [`<i style="width:8px;height:8px;border-radius:4px;background:#e08a1e;box-shadow:0 0 0 3px #fff1d6"></i>`, `<b>KfW quality check</b> flagged an outlier`, "14 Mar"] : null,
+    [`<img src="lib/${r.who[1]}.png" alt="">`, `<b>${r.who[0]}</b> ${net ? "submitted through the Network" : r.src === "Auto calculated" ? "values were calculated automatically" : "entered the value directly"}`, "12 Mar"],
+    net ? [`<img src="lib/av_review.png" alt="">`, `<b>You</b> requested from ${r.who[0]}`, "02 Feb"] : null].filter(Boolean);
+  document.body.insertAdjacentHTML("beforeend", `<div class="lscrim" data-lclose></div><aside class="ldr" role="dialog" aria-label="${esc(r.data)}">
+    <div class="crumb">${li(r.ic === "doc" ? "doc" : "db", 13)}Data library${li("right", 11)}${r.cat}<span class="acts"><button class="gh" data-lsoon="Comments">${li("chat", 15)}</button><button class="gh" data-lsoon="Share">${li("share", 15)}</button><button class="gh x" data-lclose aria-label="Close">${li("x", 14)}</button></span></div>
+    <h2>${r.data}</h2>
+    <div class="who"><img src="lib/${r.who[1]}.png" alt=""><b>${r.who[0]}</b>${r.who[2]}<i></i>${net ? li("net", 13) : ""}${r.src}<i></i><span style="display:inline-flex;align-items:center;gap:5px;color:${r.st === "Complete" ? "#23834a" : "#555"}"><i style="width:6px;height:6px;border-radius:3px;background:${r.st === "Complete" ? "#3fb26b" : "#b5b4b4"}"></i>${r.st}</span></div>
+    <div class="dt">${["Overview", "History", "Source", "Comments"].map((t, i) => `<span class="${i ? "" : "on"}">${t}</span>`).join("")}</div>
+    <div class="val"><div><div class="lbl">Reported 2023</div><div class="num"><b>${num}</b><span>${unit || ""}</span></div></div>${scope ? `<span class="up">↑ 456% vs 2022</span>` : ""}</div>
+    ${chart}${flag}
+    <div class="lbl" style="margin-top:20px">Activity</div><div class="lact"><span class="ln"></span>${act.map(([d, t, w]) => `<div><span class="dot">${d}</span><span>${t}</span><span class="d">${w}</span></div>`).join("")}</div></aside>`);
+}
+const showView = v => {
+  S.view = v;
+  document.querySelectorAll(".side .ni[data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === v));
+  if (v === "lib") { if (S.task >= 0) { S.task = -1; renderTask(); } renderLib(); }
+  else { LS.open = -1; renderDrawer(); renderList(); }
+};
+const saveEdit = i => { const r = QROWS[i], inp = document.querySelector(`[data-ledit="${i}"]`); if (inp) r.val = inp.value.trim() || r.val; r.edit = false; r.done = "corrected"; toast(`${r.data} updated to ${r.val}`); renderLib(true); };
+document.addEventListener("click", e => {
+  const t = e.target, b = t.closest("button,[data-lrow],[data-lclose],[data-lgo]");
+  const nav = t.closest(".side .ni[data-nav]");
+  if (nav) { e.stopPropagation(); return showView(nav.dataset.nav); }
+  if (S.view !== "lib" || !b) return;
+  const d = b.dataset;
+  e.stopPropagation();
+  if (d.ltab) { if (d.ltab === "req") return toast("Requests is not part of this prototype"); LS.tab = d.ltab; LS.open = -1; return renderLib(); }
+  if (d.lfund) { LS.fund = LS.fund === d.lfund ? null : d.lfund; return renderLib(true); }
+  if (d.lsearch != null) { LS.search = true; return renderLib(true); }
+  if (d.lsoon) return toast(`${d.lsoon} is not part of this prototype`);
+  if (d.lrow) { LS.open = +d.lrow; return renderLib(true); }
+  if (d.lclose != null) { LS.open = -1; return renderLib(true); }
+  if (d.lreviewqc != null) { LS.tab = "qc"; LS.qf = "check"; LS.open = -1; LS.fund = null; LS.q = ""; LS.search = false; return renderLib(); }
+  if (d.lqf) { LS.qf = d.lqf; return renderLib(true); }
+  if (d.lconfirm) { const r = QROWS[+d.lconfirm]; r.done = "confirmed"; r.edit = false; toast(`${r.data} confirmed as ${r.val}`); return renderLib(true); }
+  if (d.lcorrect) { const i = +d.lcorrect, r = QROWS[i]; if (r.edit) return saveEdit(i); QROWS.forEach(x => x.edit = false); r.edit = true; renderLib(true); const inp = document.querySelector(`[data-ledit="${i}"]`); inp.focus(); inp.select(); return; }
+  if (d.lnotify) { const r = QROWS[+d.lnotify]; r.notified = true; toast(`${r.who[0]} notified · ${r.req} values requested`); return renderLib(true); }
+  if (d.lnotifyall != null) { const n = QROWS.filter(r => r.miss && !r.notified); n.forEach(r => r.notified = true); toast(n.map(r => `${r.who[0]} notified · ${r.req} values requested`).join(", ")); return renderLib(true); }
+  if (d.lreview != null) { LS.qf = "check"; renderLib(true); const r = document.querySelector('.qgrid.lrow [data-lconfirm]'); if (r) { const row = r.closest(".lrow"); row.scrollIntoView({block:"center", behavior:"smooth"}); row.animate([{background:"#eeedfc"}, {background:"#fff"}], {duration:1200}); } return; }
+  if (d.lgo) { const r = QROWS[+d.lgo], k = LIB.findIndex(x => x.data === r.data && x.who[0] === r.who[0]); if (k < 0) return toast(r.miss ? `${r.who[0]} still owes ${r.req} required values` : `${r.data} is not in this sample`); LS.open = k; return renderLib(true); }
+}, true);
+document.addEventListener("input", e => { if (e.target.id === "libq") { LS.q = e.target.value; renderLib(true); } });
+document.addEventListener("focusout", e => { if (e.target.id === "libq" && !LS.q) setTimeout(() => { if (S.view === "lib" && !LS.q && document.activeElement?.id !== "libq") { LS.search = false; renderLib(true); } }, 120); });
+document.addEventListener("keydown", e => {
+  if (S.view !== "lib") return;
+  const t = e.target;
+  if (t.dataset?.ledit != null) { if (e.key === "Enter") { e.preventDefault(); saveEdit(+t.dataset.ledit); } if (e.key === "Escape") { QROWS[+t.dataset.ledit].edit = false; renderLib(true); } e.stopPropagation(); return; }
+  if (e.key === "Escape") { if (LS.open >= 0) { LS.open = -1; renderLib(true); } else if (LS.search) { LS.search = false; LS.q = ""; renderLib(true); } e.stopPropagation(); }
+}, true);
+S.view = "tasks"; syncLib();
+
+renderList();
+</script>
+</body>
+</html>

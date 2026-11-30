@@ -1,0 +1,17 @@
+{
+  "name": "superhuman-docs-portfolio-deck",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Portfolio presentation deck. Plain HTML, CSS and JS. Node is only needed for the video and PDF scripts.",
+  "type": "module",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "compress": "node scripts/compress.mjs",
+    "pdf": "node scripts/export-pdf.mjs",
+    "pdf:dark": "node scripts/export-pdf.mjs --theme dark"
+  },
+  "devDependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright-core": "^1.49.0"
+  }
+}

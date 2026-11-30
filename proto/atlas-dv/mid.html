@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks overview, the version in between</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* The in-between design from Figma (Tasks Management file), shown as the screen it was.
+     Coordinates are in Figma pixels of the 1731 × 1011 frame, turned into % so it scales with the window. */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#fff;font-family:Inter,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  .scr{position:relative;width:100%;aspect-ratio:1731/1011;container-type:inline-size}
+  .scr > img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+  .hot{position:absolute;border:0;background:none;cursor:pointer;border-radius:8px}
+  .hot:focus-visible{outline:2px solid #4538D6;outline-offset:2px}
+  /* Customise button → the column panel drops below it, right aligned */
+  #cust{left:calc(1540/1731*100%);top:calc(188/1011*100%);width:calc(112/1731*100%);height:calc(34/1011*100%)}
+  .pop{position:absolute;right:calc((1731 - 1670)/1731*100%);top:calc(216/1011*100%);width:calc(237/1731*100%);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .16s,transform .16s}
+  .pop.on{opacity:1;transform:none;pointer-events:auto}
+  .pop img{display:block;width:100%;height:auto}
+  /* Start on each sub-theme row: one way into a whole group of tasks. Right aligned in the Comments column.
+     "Start" because nothing in these groups has been filled in yet; it would read Continue once some are, and View once all are done. */
+  .cta{position:absolute;right:calc((1731 - 1692)/1731*100%);height:calc(26/1011*100%);transform:translateY(-50%);
+    display:inline-flex;align-items:center;gap:calc(5/1731*100cqw);padding:0 calc(11/1731*100cqw);
+    font:500 calc(12.5/1731*100cqw)/1 Inter,-apple-system,sans-serif;color:#fff;background:#191919;border:0;border-radius:calc(6/1731*100cqw);cursor:pointer;
+    box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .cta svg{width:calc(11/1731*100cqw);height:calc(11/1731*100cqw)}
+  .cta:hover{background:#333}
+  .cta:focus-visible{outline:2px solid #4538D6;outline-offset:2px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);background:#191919;color:#fff;font-size:13px;font-weight:500;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+  <div class="scr">
+    <img src="mid-app.png" alt="Tasks overview: tasks grouped by theme and sub-theme, with filters for standard, category and theme, and columns for collector, reviewer, due date, requested by and standards">
+    <button class="hot" id="cust" aria-label="Customise columns" aria-expanded="false"></button>
+    <button class="cta" style="top:calc(327.5/1011*100%)" data-group="Energy Consumption">Start<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+    <button class="cta" style="top:calc(568/1011*100%)" data-group="Fossil fuel / nuclear energy">Start<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+    <button class="cta" style="top:calc(728/1011*100%)" data-group="Accidents, Injuries &amp; Ill Health">Start<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+    <div class="pop" id="pop" role="dialog" aria-label="View mode and display columns"><img src="mid-pop.png" alt="View mode: compact or expanded. Display columns: group, standards, requested by, collector, reviewer, comments, status"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+<script>
+  const cust = document.getElementById("cust"), pop = document.getElementById("pop"), T = document.getElementById("toast");
+  let tt; const toast = t => { T.textContent = t; T.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => T.classList.remove("on"), 2000); };
+  const set = on => { pop.classList.toggle("on", on); cust.setAttribute("aria-expanded", on); };
+  document.addEventListener("click", e => {
+    if (e.target.closest("#cust")) return set(!pop.classList.contains("on"));
+    if (e.target.closest("#pop")) return;
+    const c = e.target.closest(".cta"); if (c) { set(false); return toast("Start: work through the " + c.dataset.group + " tasks, one after the other"); }
+    if (pop.classList.contains("on")) return set(false);
+    toast("This in-between version is a static design. Try Customise.");
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+</script>
+</body>
+</html>

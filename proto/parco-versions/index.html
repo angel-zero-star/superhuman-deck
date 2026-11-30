@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parco: one button or a dial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Full screen, both test versions as wireframe flows. The toggle at the top right switches between them,
+     same segmented control as the Atlas Data Sources prototype. ← → or 1 / 2 also switch. */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#fff}
+  body{font-family:Inter,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;display:flex;flex-direction:column}
+  .bar{flex:none;display:flex;justify-content:flex-end;padding:18px 40px 0}
+  .seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:#f1f1f1}
+  .seg button{font:inherit;border:0;background:none;cursor:pointer;height:30px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:500;color:#666}
+  .seg button.on{background:#191919;color:#fff}
+  .stage{flex:1;min-height:0;position:relative;margin:8px 40px 24px}
+  .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s ease}
+  .stage img.on{opacity:1}
+</style>
+</head>
+<body>
+  <div class="bar"><div class="seg" role="tablist" aria-label="Version">
+    <button class="on" data-v="button" role="tab" aria-selected="true">One button</button>
+    <button data-v="dial" role="tab" aria-selected="false">Dial</button>
+  </div></div>
+  <div class="stage">
+    <img class="on" data-v="button" src="parco-one-button.jpg" alt="One button flow: start, stop, pay. Zone and vehicle confirmed, a timer that counts up, charged on actual duration.">
+    <img data-v="dial" src="parco-dial.jpg" alt="Dial flow: set time, stop or extend, pay. The dial sets the duration, a countdown to a known end time, extensions stack on the remaining time.">
+  </div>
+<script>
+  const show = v => {
+    document.querySelectorAll('[data-v]').forEach(el => el.classList.toggle('on', el.dataset.v === v));
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+  };
+  document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+  addEventListener('keydown', e => {
+    if (e.key === '1' || e.key === 'ArrowLeft') show('button');
+    if (e.key === '2' || e.key === 'ArrowRight') show('dial');
+  });
+</script>
+</body>
+</html>

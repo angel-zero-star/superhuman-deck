@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Placeholder prototype</title>
+  <!-- Placeholder so the live prototype slide works offline.
+       Replace this folder with your own HTML prototype, or point the slide's url at Figma or Framer. -->
+  <style>
+    :root { --ink:#1b1a23; --ink2:#5b5967; --rule:#e5e4ec; --bg:#fff; --side:#f6f5fb; --accent:#5546d6; color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin:0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); display:grid; grid-template-columns: 220px 1fr; min-height:100vh; }
+    aside { background:var(--side); padding:24px 16px; }
+    aside a { display:block; padding:6px 10px; border-radius:6px; color:var(--ink2); text-decoration:none; }
+    aside a.on { background:#e9e6ff; color:var(--ink); }
+    main { padding:48px 56px; max-width: 860px; }
+    h1 { font-size:30px; margin:0 0 6px; letter-spacing:-0.01em; }
+    .sub { color:var(--ink2); margin:0 0 28px; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--rule); }
+    th { font-weight:500; color:var(--ink2); font-size:13px; }
+    td button { font:inherit; font-size:13px; border:1px solid var(--rule); background:#fff; border-radius:999px; padding:2px 10px; cursor:pointer; }
+    td button.done { background:#e9e6ff; border-color:#d6d0ff; color:var(--accent); }
+    .note { margin-top:28px; font-size:13px; color:var(--ink2); }
+  </style>
+</head>
+<body>
+  <aside>
+    <a href="#">Overview</a>
+    <a href="#" class="on">Data requests</a>
+    <a href="#">Reports</a>
+    <a href="#">Settings</a>
+  </aside>
+  <main>
+    <h1>Data requests</h1>
+    <p class="sub">Placeholder prototype. Click a status to change it.</p>
+    <table>
+      <thead><tr><th>Request</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note">Replace assets/prototypes/docs-demo with your own prototype.</p>
+  </main>
+  <script>
+    var rows = [['Energy use, 2025', 'Facilities', 'Mar 3'], ['Supplier list', 'Procurement', 'Mar 7'], ['Headcount by site', 'People', 'Mar 10'], ['Travel emissions', 'Finance', 'Mar 14']];
+    document.getElementById('rows').innerHTML = rows.map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td><td><button type="button">Open</button></td></tr>';
+    }).join('');
+    document.addEventListener('click', function (e) {
+      if (e.target.tagName !== 'BUTTON') return;
+      var on = e.target.classList.toggle('done');
+      e.target.textContent = on ? 'Done' : 'Open';
+    });
+  </script>
+</body>
+</html>

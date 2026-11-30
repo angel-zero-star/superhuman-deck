@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Angelo Wellens, portfolio</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff"> <!-- keeps the browser bar from picking up the dark section covers -->
+  <script>
+    /* Set the theme before first paint so there is no flash. */
+    (function () {
+      var t = null;
+      try { t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('deck-theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = 'light'; /* the Figma base is light, T switches */
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/deck.css">
+</head>
+<body>
+  <!-- Blob on the dark slides: pushes the pale edges to blue and makes them less see-through (from a comment) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="blob-on-dark" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.3 0 0 0 0  0 0.64 0 0 0.03  0 0 1.15 0 0.06  0 0 0 1 0"/><feComponentTransfer><feFuncA type="gamma" amplitude="1.05" exponent="1.8"/></feComponentTransfer></filter></svg>
+  <main id="deck" aria-live="polite"></main>
+  <noscript>This deck needs JavaScript.</noscript>
+
+  <!-- Classic scripts (not modules) so the deck also works when opened from the file system. -->
+  <script src="slides.js"></script>
+  <script src="js/deck.js"></script>
+  <script src="js/comments.js?v=2"></script>
+  <script src="js/blob.js?v=7"></script>
+  <script src="js/tiles.js"></script>
+  <script src="js/title-blob.js?v=4"></script>
+</body>
+</html>

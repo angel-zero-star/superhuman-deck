@@ -3,6 +3,11 @@
 A keyboard-first HTML presentation for the Superhuman Docs interview.
 Plain HTML, CSS and JS. No framework, no build step, works offline.
 
+**Live deck: https://angel-zero-star.github.io/superhuman-deck/**
+
+Open it in a desktop browser and use the arrow keys, or `⌘K` to jump anywhere.
+Add a slide number to link straight to a slide, e.g. `…/superhuman-deck/#12`.
+
 The visual style comes from the Figma Slides deck: Inter, a 128px grid, a header line,
 uppercase labels, hairline cards, pill tags and the blue grain gradient.
 Slide 1 is a word-for-word port of Figma slide 1.
@@ -33,7 +38,7 @@ That installs a private copy of ffmpeg and the Playwright driver. The deck itsel
 | `T` | Light or dark |
 | `B` | Blank screen |
 | `F` | Full screen |
-| `C` | Comment mode: pin comments on a slide for Claude |
+| `C` | Comment mode: pin comments on a slide for Claude (local server only) |
 | `?` | Shortcut list |
 | `Esc` | Close whatever is open |
 

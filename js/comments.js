@@ -7,6 +7,8 @@
 (function () {
   'use strict';
   if (new URLSearchParams(location.search).has('print')) return;
+  /* only with the local server: off on the published site (GitHub Pages) */
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
   var frame = document.getElementById('frame');
   if (!frame) return;
 

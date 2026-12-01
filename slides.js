@@ -553,7 +553,7 @@ window.SLIDES = [
     heading: 'Data collection prototype, V1 and V2',
     full: true,
     chrome: false,
-    url: 'proto/atlas-dv/index.html?v=3',
+    url: 'proto/atlas-dv/index.html?v=4',
     fallback: { src: 'assets/img/atlas-proto-full.jpg', alt: 'The data collection prototype in a browser window, with a V1 and V2 switch' },
     minutes: 2,
     notes: 'Live prototype, full screen. Switch top right between V1, V1.5 and V2. Hold Option and drag to draw on it.\nSet it up: once a task was open, data went in one datapoint at a time. Open a modal, fill in a field, submit, close, find the next one. A task that was really a hundred small answers became a hundred trips. V2 opens the whole task once, with guidance next to each question.\nV1, the product in 2022: every datapoint is its own row. Click a metric to open the panel, try Assign and the Activity tab.\nV1.5, grouped tasks: the step we lived with on the way to V2. Tasks grouped by theme and sub-theme, filters for standard, category and theme, and collector and reviewer on every row. Click Customise to show how teams picked their own columns. It fixed the who and when, but it was still a long table of datapoints.\nV2: a list of tasks. Open one to show the full-page task view with topic progress, question cards, evidence and comments.\nWho it is for, who asked and by when are now on the list itself.\nPage Down or the arrow keys move on to the next slide.'

@@ -44,14 +44,31 @@
   const W = 1486, f = document.getElementById("app"), sh = document.querySelector(".view");
   const fit = () => { const k = Math.min(1, sh.clientWidth / W); f.style.width = sh.clientWidth / k + "px"; f.style.height = sh.clientHeight / k + "px"; f.style.transform = `scale(${k})`; };
   new ResizeObserver(fit).observe(sh); fit();
-  // keys pressed while the outer page has focus still reach the app (← → Prev/Next, Esc closes)
-  addEventListener("keydown", e => { if (!/^(Arrow(Left|Right)|Escape|Enter)$/.test(e.key)) return; const w = f.contentWindow; if (!w) return;
-    w.document.body.dispatchEvent(new w.KeyboardEvent("keydown", {key:e.key, bubbles:true})); e.preventDefault(); });
+  // keys pressed while the outer page has focus still reach the app (Esc closes, Enter confirms)
+  const toApp = key => { const w = f.contentWindow; if (!w || !w.document.body) return false;
+    const ev = new w.KeyboardEvent("keydown", {key, bubbles:true, cancelable:true}); w.document.body.dispatchEvent(ev); return ev.defaultPrevented; };
+  // Deck steps (js/deck.js protoStep, from a comment): the arrows first go to the app (V1 steps through an open
+  // metric with Prev / Next), then switch V1 → V1.5 → V2, then the deck moves on. Coming back lands on V2.
+  const ORDER = ["v1", "mid", "v2"];
+  const cur = () => (document.querySelector(".seg button.on") || {}).dataset?.v || "v1";
+  window.deckStep = dir => {
+    if (toApp(dir > 0 ? "ArrowRight" : "ArrowLeft")) return true;
+    const i = ORDER.indexOf(cur()) + dir;
+    if (i < 0 || i >= ORDER.length) return false;
+    show(ORDER[i]); return true;
+  };
+  window.deckEnter = dir => { const v = dir < 0 ? ORDER[ORDER.length - 1] : ORDER[0]; if (cur() !== v) show(v); };
+  addEventListener("keydown", e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "Escape" || e.key === "Enter") { toApp(e.key); e.preventDefault(); return; }
+    if (/^Arrow(Left|Right)$/.test(e.key) && window.deckStep(e.key === "ArrowRight" ? 1 : -1)) e.preventDefault();  // stepped here, so the deck stays
+  });
   // the chosen version lives in the hash (#v2) so a refresh keeps it
   const CV = {v1:22, mid:2, v2:64};
   const show = v => { if (!CV[v]) v = "v1"; document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x.dataset.v === v)); f.src = `${v}.html?v=${CV[v]}`; history.replaceState(null, "", v === "v1" ? location.pathname + location.search : "#" + v); };
   document.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) show(b.dataset.v); });
   show(location.hash.slice(1));
+  try { if (frameElement && frameElement.dataset.enter === "-1") deckEnter(-1); } catch (e) {}
 </script>
 </body>
 </html>

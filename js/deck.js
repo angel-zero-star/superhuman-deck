@@ -1239,7 +1239,7 @@
     /* Inside a prototype the slide keys still work: Page Down / Page Up always,
        and the left and right arrows unless the prototype used them itself. */
     function slideKeys(e) {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!e.isTrusted || e.metaKey || e.ctrlKey || e.altKey) return;  /* a prototype's own synthetic keys (Atlas toApp) must not loop back */
       var k = e.key, dir = 0;
       if (k === 'PageDown') dir = 1;
       else if (k === 'PageUp') dir = -1;

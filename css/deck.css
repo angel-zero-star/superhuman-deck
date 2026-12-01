@@ -768,9 +768,13 @@ html.print-mode .t-memeo .mm-phone.has-video .mm-ring { display: block; }
 .t-memeo .mm-loopwrap .mm-phone { height: calc(680 * var(--px)); flex: none; }
 
 /* 5b. ship: from first commit to both stores, real dates from the app's git history */
-.t-memeo .mm-stat { display: flex; align-items: baseline; gap: calc(14 * var(--px)); margin-top: calc(36 * var(--px)); }
-.t-memeo .mm-stat b { font-size: calc(64 * var(--px)); font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
-.t-memeo .mm-stat span { font-size: calc(18 * var(--px)); color: var(--muted); max-width: calc(200 * var(--px)); line-height: 1.35; }
+.t-memeo .mm-stat { display: flex; flex-direction: column; gap: calc(12 * var(--px)); margin-top: calc(44 * var(--px)); width: calc(480 * var(--px)); }
+.t-memeo .mm-stat .label { color: var(--label); white-space: nowrap; }
+.t-memeo .mm-stat b { display: flex; align-items: baseline; gap: calc(12 * var(--px)); font-size: calc(64 * var(--px)); font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.t-memeo .mm-stat b i { font-style: normal; font-size: calc(24 * var(--px)); font-weight: 500; letter-spacing: -0.01em; color: var(--muted); }
+.t-memeo .mm-stat u { display: block; height: calc(4 * var(--px)); margin-top: calc(6 * var(--px)); border-radius: calc(2 * var(--px)); background: var(--stroke); position: relative; overflow: hidden; }
+.t-memeo .mm-stat u::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--mm-ok); border-radius: inherit; transform-origin: left; transform: scaleX(0); transition: transform 0.9s var(--ease) 0.5s; }
+.t-memeo.is-active .mm-stat u::after, html.print-mode .t-memeo .mm-stat u::after { transform: none; }
 .t-memeo .mm-shipwrap { display: flex; align-items: center; justify-content: space-between; gap: calc(48 * var(--px)); }
 .t-memeo .mm-timeline { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(16 * var(--px)); }
 .t-memeo .mm-trow {

@@ -8,16 +8,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
   /* Full screen, both test versions as wireframe flows. The toggle at the top right switches between them,
-     same segmented control as the Atlas Data Sources prototype. ← → or 1 / 2 also switch. */
+     same segmented control as the Atlas Data Sources prototype. 1 / 2 also switch; the deck arrows step through it.
+     From comments: Parco purple ground, phones cut out of the wireframe sheets (PNGs made from the .jpgs), captions in white. */
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#fff}
+  html,body{height:100%;background:radial-gradient(120% 90% at 85% 0%,#925bff 0%,#7a52f5 38%,#5a3fd6 70%,#3d2a9e 100%)}
   body{font-family:Inter,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;display:flex;flex-direction:column}
   .bar{flex:none;display:flex;justify-content:flex-end;padding:18px 40px 0}
-  .seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:#f1f1f1}
-  .seg button{font:inherit;border:0;background:none;cursor:pointer;height:30px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:500;color:#666}
-  .seg button.on{background:#191919;color:#fff}
-  .stage{flex:1;min-height:0;position:relative;margin:8px 40px 24px}
-  .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s ease}
+  .seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+  .seg button{font:inherit;border:0;background:none;cursor:pointer;height:30px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:500;color:rgba(255,255,255,.72)}
+  .seg button.on{background:#fff;color:#191919}
+  .stage{flex:1;min-height:0;position:relative;margin:14px 40px 28px}
+  .stage img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;width:auto;height:auto;
+    filter:drop-shadow(0 18px 28px rgba(24,10,80,.32));opacity:0;transition:opacity .35s ease}
   .stage img.on{opacity:1}
 </style>
 </head>
@@ -27,8 +29,8 @@
     <button data-v="dial" role="tab" aria-selected="false">Dial</button>
   </div></div>
   <div class="stage">
-    <img class="on" data-v="button" src="parco-one-button.jpg" alt="One button flow: start, stop, pay. Zone and vehicle confirmed, a timer that counts up, charged on actual duration.">
-    <img data-v="dial" src="parco-dial.jpg" alt="Dial flow: set time, stop or extend, pay. The dial sets the duration, a countdown to a known end time, extensions stack on the remaining time.">
+    <img class="on" data-v="button" src="parco-one-button.png" alt="One button flow: start, stop, pay. Zone and vehicle confirmed, a timer that counts up, charged on actual duration.">
+    <img data-v="dial" src="parco-dial.png" alt="Dial flow: set time, stop or extend, pay. The dial sets the duration, a countdown to a known end time, extensions stack on the remaining time.">
   </div>
 <script>
   const show = v => {
@@ -36,9 +38,23 @@
     document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
   };
   document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+  /* Deck steps (js/deck.js protoStep): right goes One button then Dial, then the deck moves on; left the other way.
+     Coming back from the next slide lands on Dial. */
+  const ORDER = ['button', 'dial'];
+  const current = () => document.querySelector('.seg button[aria-selected="true"]').dataset.v;
+  window.deckStep = dir => {
+    const i = ORDER.indexOf(current()) + dir;
+    if (i < 0 || i >= ORDER.length) return false;
+    show(ORDER[i]); return true;
+  };
+  window.deckEnter = dir => show(dir < 0 ? ORDER[ORDER.length - 1] : ORDER[0]);
+  try { if (frameElement && frameElement.dataset.enter === '-1') show(ORDER[ORDER.length - 1]); } catch (e) {}
   addEventListener('keydown', e => {
-    if (e.key === '1' || e.key === 'ArrowLeft') show('button');
-    if (e.key === '2' || e.key === 'ArrowRight') show('dial');
+    if (e.key === '1') show('button');
+    if (e.key === '2') show('dial');
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (window.deckStep(e.key === 'ArrowRight' ? 1 : -1)) e.preventDefault();  /* stepped here, so the deck stays */
+    }
   });
 </script>
 </body>

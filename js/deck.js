@@ -389,7 +389,12 @@
       var st2 = (s.stores || []).map(function (st) {
         return '<a class="mm-store" href="' + esc(st.href) + '" target="_blank" rel="noopener">' + txt(st.label) + ' <span aria-hidden="true">↗</span></a>';
       }).join('');
-      return side + (s.stat ? '<div class="mm-stat"><b>' + txt(s.stat.value) + '</b><span>' + txt(s.stat.label) + '</span></div>' : '') +
+      /* stat: label on top, the number big with its total lighter, a hairline bar for the share (from a comment: was messy) */
+      var sv = s.stat ? String(s.stat.value).match(/^(\S+)\s+of\s+(\S+)$/) : null;
+      var statHtml = !s.stat ? '' : '<div class="mm-stat"><span class="label">' + txt(s.stat.label) + '</span>' +
+        (sv ? '<b>' + txt(sv[1]) + '<i>of ' + txt(sv[2]) + '</i></b><u style="--p:' + (100 * parseFloat(sv[1]) / parseFloat(sv[2])).toFixed(1) + '%"></u>'
+            : '<b>' + txt(s.stat.value) + '</b>') + '</div>';
+      return side + statHtml +
         (st2 ? '<div class="mm-stores">' + (s.icon ? '<img class="mm-icon" src="' + esc(s.icon) + '" alt="Memeo app icon">' : '') + st2 + '</div>' : '') +
         '</div><div class="mm-stage mm-shipwrap"><ol class="mm-timeline">' + rows + '</ol>' + mmPhone(s.phone.src, s.phone.alt) + '</div>';
     }
@@ -824,6 +829,11 @@
       if (!v.hasAttribute('data-keep-time') && prev !== -1) { try { v.currentTime = 0; } catch (e) {} }
     });
 
+    /* tell a stepping prototype which way we came in: backwards lands on its last step */
+    $$('iframe', el).forEach(function (f) {
+      f.dataset.enter = n < prev ? '-1' : '1';
+      try { if (f.contentWindow && typeof f.contentWindow.deckEnter === 'function') f.contentWindow.deckEnter(n < prev ? -1 : 1); } catch (e) {}
+    });
     updateMedia();
     if (el.classList.contains('t-prototype')) fitIframe(el);
     fitLive(el);
@@ -835,8 +845,15 @@
     window.dispatchEvent(new CustomEvent('deck:slide', { detail: { index: n } }));
   }
 
-  function next() { go(cur + 1); }
-  function prev() { go(cur - 1); }
+  /* A prototype can take the arrow keys first (from a comment, the Parco version switcher): if its window has
+     deckStep(dir) and that returns true, the step happened inside it and the slide stays. Page Down / Up skip it. */
+  function protoStep(dir) {
+    var el = slideEls[cur], f = el && el.dataset.mode === 'live' && $('iframe', el);
+    try { return !!(f && f.contentWindow && typeof f.contentWindow.deckStep === 'function' && f.contentWindow.deckStep(dir)); }
+    catch (e) { return false; }
+  }
+  function next() { if (!protoStep(1)) go(cur + 1); }
+  function prev() { if (!protoStep(-1)) go(cur - 1); }
 
   function fromHash() {
     var m = /^#(\d+)/.exec(location.hash);
@@ -1101,10 +1118,12 @@
     if (k === 'Enter' && digits) { e.preventDefault(); commitDigits(); return; }
 
     switch (k) {
-      case 'ArrowRight': case 'ArrowDown': case 'PageDown':
+      case 'ArrowRight': case 'ArrowDown':
         e.preventDefault(); next(); break;
-      case 'ArrowLeft': case 'ArrowUp': case 'PageUp':
+      case 'ArrowLeft': case 'ArrowUp':
         e.preventDefault(); prev(); break;
+      case 'PageDown': e.preventDefault(); go(cur + 1); break;
+      case 'PageUp': e.preventDefault(); go(cur - 1); break;
       case ' ':
         e.preventDefault(); if (e.shiftKey) prev(); else next(); break;
       case 'Home': e.preventDefault(); go(0); break;
@@ -1234,7 +1253,7 @@
       try { var a = e.view && e.view.document.activeElement; if (a && a.blur) a.blur(); } catch (err) {}
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       window.focus();
-      if (dir > 0) next(); else prev();
+      if (k === 'PageDown' || k === 'PageUp') go(cur + dir); else if (dir > 0) next(); else prev();
     }
     function hookWin(w) {
       try {

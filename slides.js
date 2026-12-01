@@ -99,7 +99,7 @@ window.SLIDES = [
         text: 'Art direction, interactive campaigns, motion design and 3D, later mobile experiences. For brands like Chanel, Beats by Dr. Dre, SEAT, Jägermeister, Pepsi and Red Bull.' },
       { marker: 'Own studio', label: 'MadMad Digital', place: 'Sydney, Amsterdam, Hamburg', years: '5.5 years', role: 'UI / UX, Mobile Product Designer',
         text: 'I left the world of advertising to start my own studio. Mostly B2C: early startups making their first mobile app, in healthcare, mobility and crypto.' },
-      { marker: 'Startup', label: 'Atlas Metrics', place: 'Berlin, then Porto', years: '5 years', role: 'Lead Product Designer',
+      { marker: 'Startup', label: 'Atlas Metrics (Novata)', place: 'Berlin, then Porto', years: '5 years', role: 'Lead Product Designer',
         text: 'B2B ESG data platform, acquired by Novata in 2026. I joined as the founding designer because I wanted to be invested in one product, not deliver and move on.' }
     ],
     minutes: 1.5,
@@ -217,7 +217,7 @@ window.SLIDES = [
     url: 'proto/parco-versions/index.html',
     fallback: { src: 'assets/img/parco-dial.jpg', alt: 'The dial flow: set time, stop or extend, pay' },
     minutes: 1,
-    notes: 'Full screen, from a comment. Toggle at the top right: One button, then Dial. 1 and 2 (or the arrow keys once you have clicked in) switch too.\nOne button: start, stop, pay. Charged on actual duration, no estimate.\nDial: set time, stop or extend, pay. A countdown to a known end time, and extensions stack on what is left.\nPage Down moves on to the next slide.'
+    notes: 'Full screen, from a comment. Toggle at the top right: One button, then Dial. The right arrow steps from One button to Dial first, the next right arrow moves on; coming back lands on Dial. 1 and 2 switch too. Page Down skips straight on.\nOne button: start, stop, pay. Charged on actual duration, no estimate.\nDial: set time, stop or extend, pay. A countdown to a known end time, and extensions stack on what is left.\nPage Down moves on to the next slide.'
   },
   {
     type: 'split',
@@ -980,7 +980,8 @@ window.SLIDES = [
     title: 'Memeo: from idea to both stores',
     /* from a comment: more direct about how AI got it onto both stores without me coding. Dates from the verbos-app git history */
     heading: 'From idea to both stores',
-    body: 'Claude Code wrote the app, not just the design system: the web app, the iOS build, the Android build with native speech, and the fixes for store review. I designed, tested and decided what changed.',
+    body: ['Claude Code designed it, built it and shipped it: the design system in Figma, the web app, the iOS and Android builds with native speech, and the fixes for store review.',
+           'I set the direction, tested it on a real phone and decided what changed.'], /* rewritten from a comment */
     stat: { value: '92 of 110', label: 'commits made with Claude Code' },
     timeline: [
       { date: '2 Apr', label: 'First version, a web app' },
